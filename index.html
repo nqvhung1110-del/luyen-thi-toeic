@@ -109,6 +109,12 @@
 
         <!-- Right Controls: Countdown + Dark Mode + Proxy Drawer -->
         <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5 bg-amber-400/15 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-amber-300 font-extrabold" title="Chuỗi ngày luyện tập & Điểm kinh nghiệm XP">
+            <span id="headerStreakBadge">🔥 0 ngày</span>
+            <span class="text-blue-400">•</span>
+            <span id="headerXpBadge">⚡ 0 XP</span>
+          </div>
+
           <div class="hidden md:flex items-center gap-2 bg-iig-dark/90 border border-blue-800 px-3 py-1.5 rounded-xl">
             <span class="text-blue-200">Ngày thi:</span>
             <input type="date" id="examDateInput" onchange="handleExamDateChange()"
@@ -249,6 +255,31 @@
 
       <!-- 1A. LOBBY SCREEN -->
       <div id="cbtLobbyScreen" class="max-w-5xl mx-auto space-y-5">
+
+        <!-- Instant Dopamine 3-Minute Kickstart Card -->
+        <div class="bg-gradient-to-r from-iig-navy via-blue-900 to-indigo-950 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-blue-700/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+              <span>⚡ QUY TẮC 3 PHÚT • PHÁ VỠ SỰ TRÌ HOÃN</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">
+              Đừng mở đề 200 câu vội — Chơi thử 10 câu phản xạ nhanh (3 phút)!
+            </h2>
+            <p class="text-xs sm:text-sm text-blue-200 leading-relaxed">
+              Chấm đúng/sai ngay lập tức sau từng cú click, hiệu ứng âm thanh Combo, giải thích 1 dòng siêu gọn. Làm xong 3 phút tự khắc có đà!
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
+            <button type="button" onclick="startSpeedBlitz10()"
+              class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+              <span>🚀 Chơi Nhanh 10 Câu (3 Phút)</span>
+            </button>
+            <button type="button" onclick="triggerRandomMicroMission()"
+              class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-4 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+              <span>🎲 Chọn Ngẫu Nhiên 1 Nhiệm Vụ 2 Phút</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Auto-Saved Draft Resume Banner -->
         <div id="draftResumeBanner" class="hidden bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-400 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
@@ -1293,8 +1324,121 @@
       bestScaledScore: null,
       bestRawSummary: "",
       scoreHistory: [],
-      errorLog: []
+      errorLog: [],
+      xp: 0,
+      streakDays: 0,
+      lastPracticeDate: ""
     };
+
+    function getTodayIsoLocal() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function recordDailyPracticeXp(xpGain) {
+      const today = getTodayIsoLocal();
+      const yestDate = new Date();
+      yestDate.setDate(yestDate.getDate() - 1);
+      const yesterday = `${yestDate.getFullYear()}-${String(yestDate.getMonth() + 1).padStart(2, "0")}-${String(yestDate.getDate()).padStart(2, "0")}`;
+
+      if (appState.lastPracticeDate !== today) {
+        if (appState.lastPracticeDate === yesterday) {
+          appState.streakDays = (appState.streakDays || 0) + 1;
+        } else {
+          appState.streakDays = 1;
+        }
+        appState.lastPracticeDate = today;
+      }
+      appState.xp = (appState.xp || 0) + xpGain;
+      persistAppState();
+      updateStreakAndXpBadges();
+    }
+
+    function updateStreakAndXpBadges() {
+      const sEl = document.getElementById("headerStreakBadge");
+      const xEl = document.getElementById("headerXpBadge");
+      if (sEl) sEl.textContent = `🔥 ${appState.streakDays || 0} ngày`;
+      if (xEl) xEl.textContent = `⚡ ${appState.xp || 0} XP`;
+    }
+
+    function playArcadeSound(type, combo = 1) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+
+        if (type === "win") {
+          const baseFreq = 523.25 + Math.min(combo, 6) * 45;
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.setValueAtTime(baseFreq * 1.25, now + 0.08);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(140, now + 0.22);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+      } catch (e) {}
+    }
+
+    function startSpeedBlitz10() {
+      const quickPool = OFFLINE_SAMPLE_25.filter((q) => q.part === 2 || q.part === 5 || q.part === 6);
+      const shuffled = [...quickPool].sort(() => Math.random() - 0.5).slice(0, 10);
+      const normalized = shuffled.map((q, idx) => sanitizeQuestionObject(q, idx + 1));
+
+      activeExam.sessionId++;
+      launchExamWorkspace({
+        title: "⚡ Đấu Trường Phản Xạ 3 Phút (10 Câu)",
+        mode: "speed_blitz",
+        strictMode: false,
+        isFull200: false,
+        blitzMode: true,
+        questions: normalized,
+        seconds: 3 * 60
+      });
+      showToast("Bắt đầu! Chọn đáp án để nhận Combo XP ngay!", "🚀");
+    }
+
+    function triggerRandomMicroMission() {
+      const missions = [
+        () => startSpeedBlitz10(),
+        () => {
+          switchMainTab("vocab");
+          setVocabFilter("unmastered");
+          showToast("Nhiệm vụ 2 phút: Lật & nghe phát âm 5 thẻ từ vựng!", "🗂️");
+        },
+        () => {
+          const p5 = OFFLINE_SAMPLE_25.filter((q) => q.part === 5).slice(0, 5).map((q, i) => sanitizeQuestionObject(q, i + 1));
+          activeExam.sessionId++;
+          launchExamWorkspace({
+            title: "⚡ Khởi Động 5 Câu Ngữ Pháp Part 5 (90 Giây)",
+            mode: "speed_blitz",
+            strictMode: false,
+            isFull200: false,
+            blitzMode: true,
+            questions: p5,
+            seconds: 90
+          });
+          showToast("Nhiệm vụ siêu tốc: Giải 5 câu Part 5 trong 90 giây!", "⚡");
+        }
+      ];
+      const pick = missions[Math.floor(Math.random() * missions.length)];
+      pick();
+    }
 
     function loadStoredState() {
       try {
@@ -1608,6 +1752,9 @@
       mode: "full_200",
       strictMode: false,
       isFull200: false,
+      blitzMode: false,
+      blitzCombo: 0,
+      blitzXpEarned: 0,
       questions: [],
       answers: {},
       eliminated: {},
@@ -2104,14 +2251,14 @@ ${sceneCatalogSpec}
       reader.readAsText(file);
     }
 
-    // =========================================================================
-    // 7. ACTIVE CBT ROOM WORKSPACE & RENDERER
-    // =========================================================================
-    function launchExamWorkspace({ title, mode, strictMode, isFull200, questions, seconds }) {
+    function launchExamWorkspace({ title, mode, strictMode, isFull200, blitzMode = false, questions, seconds }) {
       activeExam.title = title;
       activeExam.mode = mode;
       activeExam.strictMode = strictMode;
       activeExam.isFull200 = isFull200;
+      activeExam.blitzMode = Boolean(blitzMode);
+      activeExam.blitzCombo = 0;
+      activeExam.blitzXpEarned = 0;
       activeExam.questions = questions;
       activeExam.answers = {};
       activeExam.eliminated = {};
@@ -2333,23 +2480,39 @@ ${sceneCatalogSpec}
     function renderOptionsListHtml(q) {
       const selectedIdx = activeExam.answers[q.id];
       const elimSet = activeExam.eliminated[q.id] || [];
+      const revealBlitz = activeExam.blitzMode && selectedIdx !== undefined;
 
       return `
         <div class="space-y-2.5">
           ${q.options.map((opt, idx) => {
             const isSelected = selectedIdx === idx;
             const isEliminated = elimSet.includes(idx);
+            const isCorrectOpt = idx === q.correctIndex;
+
+            let cardStyle = isSelected
+              ? "border-iig-royal bg-blue-50/90 dark:bg-blue-950/70 text-iig-navy dark:text-white font-extrabold"
+              : "border-slate-200 dark:border-slate-700 hover:border-slate-400 bg-white dark:bg-slate-900";
+
+            if (revealBlitz) {
+              if (isCorrectOpt) {
+                cardStyle = "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-900 dark:text-emerald-200 font-extrabold";
+              } else if (isSelected && !isCorrectOpt) {
+                cardStyle = "border-rose-500 bg-rose-50 dark:bg-rose-950/70 text-rose-900 dark:text-rose-200 font-bold";
+              } else {
+                cardStyle = "border-slate-200 dark:border-slate-800 opacity-60 bg-white dark:bg-slate-900";
+              }
+            }
 
             return `
               <div class="flex items-center gap-2">
                 <div onclick="chooseAnswerOption(${q.id}, ${idx})"
-                  class="flex-1 flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition ${
-                    isSelected
-                      ? "border-iig-royal bg-blue-50/90 dark:bg-blue-950/70 text-iig-navy dark:text-white font-extrabold"
-                      : "border-slate-200 dark:border-slate-700 hover:border-slate-400 bg-white dark:bg-slate-900"
-                  } ${isEliminated ? "opacity-45 line-through" : ""}">
-                  <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${isSelected ? "border-iig-royal" : "border-slate-400"}">
-                    ${isSelected ? '<div class="w-2.5 h-2.5 rounded-full bg-iig-royal"></div>' : ""}
+                  class="flex-1 flex items-center gap-3 p-3.5 rounded-xl border-2 ${revealBlitz ? "cursor-default" : "cursor-pointer"} transition ${cardStyle} ${!revealBlitz && isEliminated ? "opacity-45 line-through" : ""}">
+                  <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    revealBlitz && isCorrectOpt
+                      ? "border-emerald-600 bg-emerald-600 text-white text-[11px] font-extrabold"
+                      : (isSelected ? "border-iig-royal" : "border-slate-400")
+                  }">
+                    ${revealBlitz && isCorrectOpt ? "✓" : (isSelected ? '<div class="w-2.5 h-2.5 rounded-full bg-iig-royal"></div>' : "")}
                   </div>
                   <span class="text-xs sm:text-sm">${opt}</span>
                 </div>
@@ -2367,6 +2530,30 @@ ${sceneCatalogSpec}
             `;
           }).join("")}
         </div>
+
+        ${revealBlitz ? `
+          <div class="mt-4 p-4 rounded-2xl border-2 ${
+            selectedIdx === q.correctIndex
+              ? "border-emerald-400 bg-emerald-50/90 dark:bg-emerald-950/50"
+              : "border-rose-400 bg-rose-50/90 dark:bg-rose-950/50"
+          } space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase ${
+                selectedIdx === q.correctIndex ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"
+              }">
+                ${selectedIdx === q.correctIndex
+                  ? `🔥 Chính xác! Combo x${activeExam.blitzCombo} • Tổng phiên: +${activeExam.blitzXpEarned} XP`
+                  : "❌ Chưa đúng rồi — Đọc mẹo 5 giây bên dưới để nhớ luôn:"}
+              </span>
+              <button type="button" onclick="navigateQuestion(1)"
+                class="bg-iig-navy hover:bg-blue-900 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-xs transition">
+                ${activeExam.currentIndex === activeExam.questions.length - 1 ? "Xem Tổng Kết →" : "Câu Tiếp Theo →"}
+              </button>
+            </div>
+            ${q.audioScript ? `<p class="text-xs bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-xl whitespace-pre-wrap">${q.audioScript}</p>` : ""}
+            <p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">${q.explanation}</p>
+          </div>
+        ` : ""}
       `;
     }
 
@@ -2511,6 +2698,26 @@ ${sceneCatalogSpec}
     }
 
     function chooseAnswerOption(qId, optIdx) {
+      if (activeExam.blitzMode) {
+        if (activeExam.answers[qId] !== undefined) return;
+        activeExam.answers[qId] = optIdx;
+        const q = activeExam.questions.find((item) => item && item.id === qId);
+        if (q && optIdx === q.correctIndex) {
+          activeExam.blitzCombo++;
+          const xpGain = 10 + Math.min(20, (activeExam.blitzCombo - 1) * 5);
+          activeExam.blitzXpEarned += xpGain;
+          recordDailyPracticeXp(xpGain);
+          playArcadeSound("win", activeExam.blitzCombo);
+          showToast(`Chuẩn! +${xpGain} XP (Combo x${activeExam.blitzCombo})`, "🔥");
+        } else {
+          activeExam.blitzCombo = 0;
+          recordDailyPracticeXp(2);
+          playArcadeSound("miss", 0);
+        }
+        renderActiveQuestion();
+        return;
+      }
+
       activeExam.answers[qId] = optIdx;
       renderActiveQuestion();
       autoSaveDraftExam();
@@ -2716,6 +2923,7 @@ ${sceneCatalogSpec}
         title: activeExam.title
       });
       if (appState.scoreHistory.length > 10) appState.scoreHistory.shift();
+      recordDailyPracticeXp(rawRight * 10 + 25);
       persistAppState();
       refreshLobbyStatsAndChart();
 
@@ -2934,6 +3142,7 @@ Hãy chỉ rõ:
     }
 
     function refreshLobbyStatsAndChart() {
+      updateStreakAndXpBadges();
       document.getElementById("badgeErrorLogCount").textContent = appState.errorLog.length;
       if (appState.bestScaledScore !== null) {
         document.getElementById("lobbyBestScoreDisplay").textContent = `${appState.bestScaledScore} / 990`;
