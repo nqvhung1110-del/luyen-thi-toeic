@@ -840,105 +840,119 @@
   ======================================================================== -->
   <script>
     // =========================================================================
-    // 1. VERIFIED ETS PART 1 SCENES (14 REAL PHOTO SCENARIOS, ZERO BROKEN URLS)
+    // 1. VERIFIED ETS PART 1 SCENES (WIDE-ANGLE 800x600 4:3 BRIGHT PHOTOS)
     // =========================================================================
     const PART1_SCENES = {
       office_meeting: {
-        captionVi: "Một nhóm nhân viên đang ngồi họp quanh bàn với máy tính xách tay và tài liệu.",
+        captionVi: "Một nhóm đồng nghiệp đang ngồi họp quanh bàn gỗ sáng sủa với laptop và sổ tay.",
+        visualFacts: "Wide-angle bright office room: several coworkers sitting around a wooden conference table with open laptops and notebooks, natural daylight from windows. NO whiteboard writing, NO standing speaker.",
         urls: [
-          "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       desk_laptop: {
-        captionVi: "Một người đang làm việc với máy tính xách tay tại bàn làm việc văn phòng.",
+        captionVi: "Một nhân viên văn phòng đang ngồi gõ máy tính xách tay tại bàn làm việc đầy đủ ánh sáng.",
+        visualFacts: "Medium-wide bright shot of an office worker typing on a laptop at a clean desk with a coffee mug and notebook. Nobody is standing, no boxes stacked.",
         urls: [
-          "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       presentation_board: {
-        captionVi: "Một diễn giả đang thuyết trình trước bảng trắng / màn hình biểu đồ trong phòng họp.",
+        captionVi: "Một người đang đứng thuyết trình và chỉ tay vào bảng / màn hình biểu đồ trước nhóm đồng nghiệp.",
+        visualFacts: "Wide-angle meeting room: a presenter standing next to a display board/chart explaining data to seated colleagues around a table.",
         urls: [
-          "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       warehouse_shelves: {
-        captionVi: "Các thùng hàng và kiện hàng được xếp ngay ngắn trên kệ trong nhà kho.",
+        captionVi: "Các thùng hàng các-tông được xếp ngay ngắn thành hàng trên kệ kim loại trong nhà kho.",
+        visualFacts: "Wide-angle bright warehouse aisle: rows of metal storage shelves stocked with cardboard boxes, clean concrete floor.",
         urls: [
-          "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       construction_site: {
-        captionVi: "Công nhân đội mũ bảo hộ đang làm việc tại công trường xây dựng.",
+        captionVi: "Các kỹ sư / công nhân đội mũ bảo hộ đang trao đổi công việc ngoài trời tại công trường.",
+        visualFacts: "Wide outdoor construction site: workers wearing hard hats and safety vests standing and reviewing plans outdoors.",
         urls: [
-          "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       airport_station: {
-        captionVi: "Hành khách mang hành lý đang di chuyển hoặc chờ tại nhà ga / sân bay.",
+        captionVi: "Hành khách kéo vali hành lý đi bộ qua sảnh nhà ga / sân bay rộng rãi.",
+        visualFacts: "Wide-angle bright terminal concourse: travelers walking with wheeled luggage across a spacious airport/train hall.",
         urls: [
-          "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       cafe_restaurant: {
-        captionVi: "Khách hàng hoặc nhân viên phục vụ tại quán cà phê / nhà hàng với bàn ghế ngăn nắp.",
+        captionVi: "Không gian quán cà phê / nhà hàng sáng sủa với bàn ghế gỗ được sắp xếp gọn gàng.",
+        visualFacts: "Wide interior of a bright cafe/restaurant: wooden tables and chairs arranged neatly, pendant lights, counter area.",
         urls: [
-          "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       retail_store: {
-        captionVi: "Hàng hóa được trưng bày trên các kệ hàng bên trong một cửa hàng bán lẻ.",
+        captionVi: "Hàng hóa và quần áo được trưng bày ngăn nắp trên các giá kệ trong cửa hàng.",
+        visualFacts: "Wide interior of a well-lit retail shop: merchandise neatly displayed on racks and shelves along an aisle.",
         urls: [
-          "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       library_reading: {
-        captionVi: "Người đọc sách hoặc nghiên cứu tài liệu giữa các giá sách trong thư viện.",
+        captionVi: "Các dãy giá sách cao xếp đầy sách dọc theo lối đi trong thư viện yên tĩnh.",
+        visualFacts: "Wide-angle library hall: tall bookshelves filled with books lining a clean walkway with overhead lighting.",
         urls: [
-          "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       laboratory_tech: {
-        captionVi: "Kỹ thuật viên đang kiểm tra thiết bị trong phòng thí nghiệm / xưởng kỹ thuật.",
+        captionVi: "Kỹ thuật viên mặc áo blouse đang thao tác với thiết bị trong phòng thí nghiệm sáng sủa.",
+        visualFacts: "Wide bright laboratory/technical room: technician inspecting equipment at a workbench.",
         urls: [
-          "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       street_walkway: {
-        captionVi: "Người đi bộ dọc theo vỉa hè cạnh hàng cây và các tòa nhà ngoài trời.",
+        captionVi: "Con phố rộng rãi với vỉa hè, hàng cây xanh và các tòa nhà dọc hai bên đường.",
+        visualFacts: "Wide daylight city street scene: paved sidewalk, trees, buildings, and vehicles along a roadway.",
         urls: [
-          "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       parking_vehicles: {
-        captionVi: "Các phương tiện đang đỗ thành hàng tại khu vực bãi đỗ xe ngoài trời.",
+        captionVi: "Nhiều ô tô đang đỗ thẳng hàng trong bãi đỗ xe ngoài trời ban ngày.",
+        visualFacts: "Wide outdoor parking lot in daylight: rows of cars parked neatly in marked spaces.",
         urls: [
-          "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       hotel_reception: {
-        captionVi: "Nhân viên lễ tân đang trao đổi với khách tại quầy tiếp đón khách sạn / văn phòng.",
+        captionVi: "Khu vực sảnh lễ tân khách sạn sáng sủa với quầy tiếp đón và ghế chờ.",
+        visualFacts: "Wide-angle bright hotel/office lobby: reception desk counter, seating area, and clean tiled floor.",
         urls: [
-          "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       },
       park_outdoor: {
-        captionVi: "Khung cảnh công viên ngoài trời với ghế dài, lối đi bộ và hàng cây xanh.",
+        captionVi: "Lối đi bộ trong công viên ngoài trời với hàng ghế băng và tán cây xanh.",
+        visualFacts: "Wide daylight public park: paved walkway lined with benches and green trees.",
         urls: [
-          "https://images.unsplash.com/photo-1496417263034-38ec4f0b665a?auto=format&fit=crop&w=800&q=80",
-          "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=800&q=80"
+          "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=800&h=600&q=85",
+          "https://images.unsplash.com/photo-1496417263034-38ec4f0b665a?auto=format&fit=crop&w=800&h=600&q=85"
         ]
       }
     };
@@ -1638,10 +1652,12 @@
     }
 
     async function callAiModelForJson(userPrompt) {
+      const sceneCatalogSpec = SCENE_KEYS_LIST.map((k) => `- "${k}": ${PART1_SCENES[k].visualFacts}`).join("\n");
       const schemaInstruction = `
 QUY TẮC BẮT BUỘC:
 1. Chỉ trả về duy nhất một mảng JSON hợp lệ (JSON Array), không bọc markdown \`\`\`json, không thêm lời dẫn.
-2. Mã sceneKey cho Part 1 CHỈ được chọn trong 14 giá trị sau: ${SCENE_KEYS_LIST.join(", ")}.
+2. Đối với câu hỏi Part 1, CHỈ được chọn "sceneKey" trong danh sách dưới đây và phải viết đáp án đúng (correctIndex) mô tả CHÍNH XÁC cảnh vật thật của sceneKey đó (3 đáp án nhiễu mô tả hành động/đồ vật KHÔNG có trong ảnh):
+${sceneCatalogSpec}
 3. Mỗi phần tử câu hỏi có cấu trúc:
 {
   "id": number,
@@ -2389,29 +2405,31 @@ QUY TẮC BẮT BUỘC:
         ? "inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-300 text-slate-950 transition"
         : "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-amber-50 transition";
 
-      // PART 1: Authentic 4:3 Grayscale IIG CBT Photo Frame
+      // PART 1: Authentic 4:3 Grayscale IIG CBT Photo Frame (Crisp, Bright, Zero Letterbox Bars)
       if (q.part === 1) {
         const scene = PART1_SCENES[q.sceneKey] || PART1_SCENES.office_meeting;
         const offset = activeExam.part1VariantOffsets[q.id] || 0;
         const imgUrl = scene.urls[offset % scene.urls.length];
-        const filterCls = activeExam.part1ColorMode ? "" : "grayscale contrast-125";
+        const filterCls = activeExam.part1ColorMode
+          ? "brightness-100 contrast-100"
+          : "grayscale brightness-105 contrast-105";
 
         body.innerHTML = `
           <div class="space-y-4">
-            <div class="bg-slate-100 dark:bg-slate-950 border-2 border-slate-300 dark:border-slate-700 rounded-2xl p-3">
-              <div class="aspect-[4/3] max-w-md mx-auto bg-slate-200 dark:bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center">
+            <div class="bg-slate-100 dark:bg-slate-800/80 border-2 border-slate-300 dark:border-slate-700 rounded-2xl p-3 sm:p-4">
+              <div class="aspect-[4/3] max-w-lg mx-auto bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm border border-slate-300 dark:border-slate-700">
                 <img src="${imgUrl}" alt="TOEIC Part 1 Photo"
-                  class="w-full h-full object-contain ${filterCls} transition duration-300" />
+                  class="w-full h-full object-cover ${filterCls} transition duration-300" />
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px]">
-                <span class="text-slate-500 dark:text-slate-400 font-semibold">Khung ảnh chuẩn IIG CBT (Tỷ lệ 4:3 không cắt xén)</span>
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-700 text-[11px]">
+                <span class="text-slate-600 dark:text-slate-300 font-semibold">Khung ảnh chuẩn IIG CBT (4:3 góc rộng sáng rõ)</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="togglePart1ColorFilter()"
-                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold">
+                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold hover:border-iig-royal transition">
                     ${activeExam.part1ColorMode ? "🎞️ Chuyển Đen Trắng IIG" : "🎨 Xem Ảnh Màu Gốc"}
                   </button>
                   <button type="button" onclick="switchPart1Angle(${q.id})"
-                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold text-iig-royal dark:text-amber-300">
+                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-iig-royal dark:text-amber-300 hover:border-iig-royal transition">
                     🔄 Đổi góc ảnh khác
                   </button>
                 </div>
