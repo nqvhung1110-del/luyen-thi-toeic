@@ -343,9 +343,9 @@
               </label>
               <select id="examDifficultySelect"
                 class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:border-iig-royal">
-                <option value="450-600">Tiêu chuẩn (450 – 600 điểm)</option>
-                <option value="600-750" selected>Chuẩn thi thật IIG (600 – 750 điểm)</option>
-                <option value="750-900+">Khó nâng cao (750 – 900+ điểm)</option>
+                <option value="450-600" selected>🎯 Chắc cú 550+ ra trường (450–600đ)</option>
+                <option value="600-750">Chuẩn thi thật IIG / Study4 (600–750đ)</option>
+                <option value="750-900+">Khó nâng cao (750–900+đ)</option>
               </select>
             </div>
 
@@ -2025,63 +2025,96 @@
     // =========================================================================
     // 6. AUTHENTIC ETS 11-BLOCK ROLLING ENGINE (GROUP-BASED SCHEMA + VISION P1)
     // =========================================================================
+    function getDifficultyCalibrationGuide(diff, partHint = "all") {
+      if (diff === "450-600") {
+        const partSpecific = {
+          part12: `- Part 1: Câu mô tả ngắn 6–10 từ, động từ hành động/vị trí quen thuộc (sitting, holding, wearing, standing near, placed on, parked).
+- Part 2: 75–80% câu hỏi-đáp trực tiếp rõ ràng (Who→người, When→thời gian, Where→địa điểm, Yes/No rõ nghĩa), chỉ ~20% câu trả lời gián tiếp đơn giản dễ đoán ("I'm not sure", "Let me check", "Ask the manager"). Hạn chế bẫy vòng vo khó hiểu.`,
+          part34: `- Part 3 & 4: Hội thoại/bài nói ngắn gọn, tự nhiên (Part 3 khoảng 6–8 lượt ngắn; Part 4 khoảng 70–100 từ), dùng từ vựng văn phòng/đời sống phổ thông B1. Đáp án đúng bám sát ý chính hoặc paraphrase nhẹ bằng từ đồng nghĩa quen thuộc, tối đa 1 câu hàm ý dễ hiểu.`,
+          part5: `- Part 5: Câu ngắn gọn 10–15 từ giống đề thật ETS/Study4. 10 câu đầu (hoặc 40% câu đầu) dễ, rõ cấu trúc (đại từ he/him/his/himself, giới từ to/at/in/on/with/for, từ loại cơ bản -tion/-ly/-ive/-ed, thì đơn giản, từ vựng đời thường như automatic, recent, region, carry, selected, risky). Chỉ tăng nhẹ độ khó B2 ở 5–6 câu cuối.`,
+          part67: `- Part 6 & 7: Văn bản ngắn-vừa dễ theo dõi (Part 6: 90–130 từ; Part 7 đoạn đơn: 90–150 từ; Double/Triple: mỗi văn bản 80–120 từ). Thông tin ngày giờ, giá tiền, địa điểm, mục đích rõ ràng; ưu tiên câu hỏi tìm thông tin trực tiếp (Detail/Purpose) để luyện tốc độ ăn điểm chắc 550+.`
+        };
+        return `HIỆU CHỈNH ĐỘ KHÓ MỤC TIÊU 550+ RA TRƯỜNG (450–600 điểm — BẮT BUỘC TUÂN THỦ):
+- Phân bố độ khó: 60% câu cơ bản A2–B1 (ăn điểm chắc), 30% câu trung bình B1–B2 chuẩn ETS, tối đa 10% câu hơi khó B2 ở cuối Part.
+- Từ vựng: CHỈ dùng từ vựng văn phòng & đời sống phổ thông chuẩn TOEIC 500–600 (schedule, meeting, customer, invoice, delivery, available, confirm, recent, automatic, region, select, receive, policy, discount, reservation, employee, department, repair, ticket...).
+- CẤM TUYỆT ĐỐI nhồi từ học thuật C1/C2 hiếm gặp (KHÔNG dùng: scrutinize, recalibrate, municipal zoning, reconciliation, perishable, compulsory, consecutive, circumvent, ubiquitous, dilapidated, ameliorate...).
+${partSpecific[partHint] || `${partSpecific.part12}
+${partSpecific.part5}
+${partSpecific.part67}`}`;
+      }
+      if (diff === "750-900+") {
+        return `HIỆU CHỈNH ĐỘ KHÓ NÂNG CAO (750–900+ điểm):
+- Phân bố độ khó: 20% trung bình (B2), 50% nâng cao (B2+/C1), 30% bẫy sâu (C1, paraphrase tinh vi, câu hỏi hàm ý/suy luận chéo 2–3 văn bản, bẫy đồng âm và câu trả lời gián tiếp tỷ lệ cao ở Part 2).
+- Part 5 giữ câu 13–18 từ chuẩn ETS, tăng tỷ trọng câu từ vựng thương mại phân biệt sắc thái nghĩa, rút gọn mệnh đề, đảo ngữ/liên từ nâng cao.`;
+      }
+      return `HIỆU CHỈNH ĐỘ KHÓ CHUẨN THI THẬT ETS / STUDY4 (600–750 điểm — BẮT BUỘC TUÂN THỦ):
+- Phân bố độ khó giống đề ETS thật: 40% câu dễ (B1 đời sống/văn phòng), 40% câu trung bình (B2), chỉ 20% câu khó (B2+/C1) tập trung ở nửa sau của mỗi Part.
+- KHÔNG viết tất cả câu ở mức học thuật C1 nặng nề; giữ câu Part 5 gọn 11–16 từ giống Study4/ETS thật (10 câu đầu 101–110 dễ-vừa với từ vựng thông dụng; từ câu 121–130 mới tăng bẫy rút gọn mệnh đề và từ vựng thương mại B2/C1).`;
+    }
+
     const ROLLING_BLOCKS_200 = [
       {
         block: 1, start: 0, count: 25, useVisionPart1: true,
         desc: "Part 1 (6 câu Tranh Vision) + Part 2 (19 câu Hỏi-Đáp)",
         buildPrompt: (diff, topic, sceneKeys) => `Độ khó: ${diff}. Chủ đề chung: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part12")}
 Tạo đúng 25 câu (id 1..25) chuẩn đề thi thật ETS IIG:
 - Câu 1–6 (Part 1): Dùng ĐÚNG 6 mã sceneKey sau theo thứ tự: [${sceneKeys.join(", ")}]. Với mỗi câu, nhìn ảnh thật (hoặc visualFacts) viết audioScript gồm đúng 4 câu mô tả ngắn chuẩn ETS "(A) ... (B) ... (C) ... (D) ..." (1 câu đúng tuyệt đối dùng thì Hiện tại tiếp diễn hoặc Bị động chỉ trạng thái khớp ảnh, 3 câu nhiễu bẫy đồng âm/sai chủ ngữ/sai vị trí đồ vật). Trường options PHẢI là ["(A)","(B)","(C)","(D)"].
-- Câu 7–25 (Part 2): 19 câu Hỏi-Đáp phân vai Man:/Woman:. Đảm bảo đúng tỷ lệ ETS: 8 câu Wh-question, 4 câu Yes/No, 4 câu gián tiếp ("I haven't checked yet", "Ask the manager", ...), 3 câu hỏi đuôi/phủ định/trần thuật. Kèm bẫy lặp từ và đồng âm. Trường options PHẢI là ["(A)","(B)","(C)"].`
+- Câu 7–25 (Part 2): 19 câu Hỏi-Đáp phân vai Man:/Woman:. ${diff === "450-600" ? 'Tỷ lệ chắc điểm 550+: 11 câu Wh-question trả lời trực tiếp, 5 câu Yes/No rõ nghĩa, chỉ 3 câu trả lời gián tiếp quen thuộc ("I am not sure", "Let me check", "Ask the manager").' : 'Đảm bảo đúng tỷ lệ ETS: 8 câu Wh-question, 4 câu Yes/No, 4 câu gián tiếp ("I have not checked yet", "Ask the manager", ...), 3 câu hỏi đuôi/phủ định/trần thuật. Kèm bẫy lặp từ và đồng âm.'} Trường options PHẢI là ["(A)","(B)","(C)"].`
       },
       {
         block: 2, start: 25, count: 24,
         desc: "Part 2 (6 câu cuối) + Part 3 (6 hội thoại × 3 câu = 18 câu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part34")}
 Tạo đúng 24 câu (id 26..49) trả về dạng mảng "groups":
-- Nhóm Part 2 (6 câu đơn id 26..31): 6 câu Part 2 khó hơn (ưu tiên câu trả lời gián tiếp, câu trần thuật, bẫy đồng âm), options là ["(A)","(B)","(C)"].
+- Nhóm Part 2 (6 câu đơn id 26..31): ${diff === "450-600" ? '4 câu Wh/Yes-No thực tế văn phòng + 2 câu trả lời gián tiếp dễ đoán' : '6 câu Part 2 nâng nhẹ độ khó (ưu tiên câu trả lời gián tiếp, câu trần thuật, bẫy đồng âm)'}, options là ["(A)","(B)","(C)"].
 - 6 nhóm Part 3 (id 32..49, MỖI nhóm đúng 3 câu):
   + 5 hội thoại 2 người (Man:/Woman:) + 1 hội thoại 3 người (Man 1:/Woman:/Man 2:).
-  + Có ít nhất 2 câu hỏi hàm ý ("What does the woman mean when she says, '...'?").
+  + ${diff === "450-600" ? 'Tối đa 1 câu hỏi hàm ý dễ hiểu; ưu tiên câu hỏi thông tin chính (Who/Where/What problem/What next).' : 'Có ít nhất 2 câu hỏi hàm ý ("What does the woman mean when she says, [...]?").'}
   + Không lặp lại audioScript trong từng câu; để audioScript ở cấp group.`
       },
       {
         block: 3, start: 49, count: 21,
         desc: "Part 3 (7 hội thoại × 3 câu = 21 câu, gồm 3 bài kèm bảng biểu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part34")}
 Tạo đúng 7 nhóm Part 3 (id 50..70, mỗi nhóm đúng 3 câu = 21 câu) trả về dạng mảng "groups":
-- 4 nhóm đầu (id 50..61): gồm 1 hội thoại 3 người nói + câu hỏi hàm ý/suy luận.
+- 4 nhóm đầu (id 50..61): gồm 1 hội thoại 3 người nói, câu hỏi sát nội dung hội thoại chuẩn ETS.
 - 3 nhóm cuối (id 62..70): BẮT BUỘC có trường "visualGraphic": {"title": "...", "headers": [...], "rows": [[...]]} (bảng giá, lịch trình, danh sách phòng, sơ đồ vị trí) và có 1 câu hỏi bắt đầu bằng "Look at the graphic..." yêu cầu đối chiếu thông tin giữa audioScript và bảng.`
       },
       {
         block: 4, start: 70, count: 15,
         desc: "Part 4A (5 bài nói × 3 câu = 15 câu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part34")}
 Tạo đúng 5 nhóm Part 4 (id 71..85, mỗi nhóm đúng 3 câu = 15 câu) trả về dạng mảng "groups":
 - Đa dạng thể loại ETS: tin nhắn thoại (voicemail), thông báo sân bay/cửa hàng, giới thiệu diễn giả, tin tức radio, hướng dẫn tour.
-- Có ít nhất 2 câu hỏi hàm ý ("What does the speaker imply when saying '...'?").`
+- ${diff === "450-600" ? 'Câu hỏi tập trung vào mục đích, địa điểm, thời gian, hành động tiếp theo; tối đa 1 câu hàm ý đơn giản.' : 'Có ít nhất 2 câu hỏi hàm ý ("What does the speaker imply when saying [...]?").'}`
       },
       {
         block: 5, start: 85, count: 15,
         desc: "Part 4B (5 bài nói × 3 câu = 15 câu, gồm 3 bài kèm bảng biểu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part34")}
 Tạo đúng 5 nhóm Part 4 (id 86..100, mỗi nhóm đúng 3 câu = 15 câu) trả về dạng mảng "groups":
 - 2 nhóm đầu (id 86..91): bài nói công sở/họp nhóm.
 - 3 nhóm cuối (id 92..100): BẮT BUỘC có "visualGraphic": {"title": "...", "headers": [...], "rows": [[...]]} và có câu hỏi "Look at the graphic..." đối chiếu audio với bảng.`
       },
       {
         block: 6, start: 100, count: 30,
-        desc: "Part 5 (30 câu: 15 Ngữ pháp + 15 Từ vựng chuẩn ETS)",
+        desc: "Part 5 (30 câu: Ngữ pháp & Từ vựng chuẩn ETS)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part5")}
 Tạo đúng 30 câu Part 5 (id 101..130) chuẩn ETS:
-- 15 câu Ngữ pháp đa dạng: Từ loại (5), Giới từ vs Liên từ (3), Thì & Bị động (3), Đại từ/Sở hữu (2), Mệnh đề quan hệ & Rút gọn (2).
-- 15 câu Từ vựng & Collocation thương mại (chọn đúng nghĩa ngữ cảnh).
+- ${diff === "450-600" ? '18 câu Ngữ pháp ăn điểm nhanh: Từ loại cơ bản (6), Đại từ/Sở hữu (3), Giới từ cơ bản in/on/at/to/for/with (3), Thì & Bị động cơ bản (3), Liên từ phổ thông because/although/until/if (3) + 12 câu Từ vựng văn phòng/đời sống phổ thông (KHÔNG dùng từ C1 hiếm).' : '15 câu Ngữ pháp đa dạng: Từ loại (5), Giới từ vs Liên từ (3), Thì & Bị động (3), Đại từ/Sở hữu (2), Mệnh đề quan hệ & Rút gọn (2) + 15 câu Từ vựng & Collocation thương mại (trải dần từ dễ B1 ở 101–115 đến khó B2/C1 ở 121–130).'}
 - QUAN TRỌNG: Chỉ có DUY NHẤT 1 đáp án đúng không mơ hồ; đảm bảo correctLetter khớp 100% với explanation.`
       },
       {
         block: 7, start: 130, count: 16,
         desc: "Part 6 (4 bài đọc × 4 câu = 16 câu, mỗi bài có 1 câu điền cả câu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 4 nhóm Part 6 (id 131..146, mỗi nhóm đúng 4 câu = 16 câu) trả về dạng mảng "groups":
 - Thể loại: Email, Thông báo nội bộ, Thư khách hàng, Quảng cáo/Bài báo.
 - Trong passages[0].content đánh dấu rõ [131]..[134] (và tương tự cho các bài sau).
@@ -2091,33 +2124,37 @@ Tạo đúng 4 nhóm Part 6 (id 131..146, mỗi nhóm đúng 4 câu = 16 câu) t
         block: 8, start: 146, count: 14,
         desc: "Part 7A — Đoạn đơn phần 1 (5 bài: id 147–160)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 5 nhóm Part 7 Single Passage (id 147..160, tổng 14 câu: 2 bài × 2 câu, 2 bài × 3 câu, 1 bài × 4 câu) trả về dạng mảng "groups":
 - Gồm ít nhất 1 chuỗi tin nhắn nhóm (Text Message Chain / Online Chat có mốc giờ [9:15 AM] và câu hỏi hàm ý "What does X mean when writing '...'?").
-- Bài đọc phải dài đầy đủ chi tiết thật (120–220 từ), dùng Paraphrase trong đáp án đúng (KHÔNG chép nguyên văn).`
+- ${diff === "450-600" ? 'Bài đọc ngắn gọn rõ ràng (90–150 từ), đáp án đúng dùng từ đồng nghĩa B1 dễ nhận ra.' : 'Bài đọc đầy đủ chi tiết thật (120–210 từ), dùng Paraphrase chuẩn ETS trong đáp án đúng.'}`
       },
       {
         block: 9, start: 160, count: 15,
         desc: "Part 7B — Đoạn đơn phần 2 (5 bài: id 161–175)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 5 nhóm Part 7 Single Passage (id 161..175, tổng 15 câu: 5 bài × 3 câu hoặc 3-3-3-3-3 / 2-3-3-3-4) trả về dạng mảng "groups":
-- Có ít nhất 2 bài có câu hỏi chèn câu vào vị trí [1], [2], [3], [4] trong đoạn văn.
+- Có ít nhất ${diff === "450-600" ? '1' : '2'} bài có câu hỏi chèn câu vào vị trí [1], [2], [3], [4] trong đoạn văn.
 - Có câu hỏi NOT/TRUE và câu hỏi từ đồng nghĩa trong ngữ cảnh ("The word '...' in paragraph 2 is closest in meaning to").`
       },
       {
         block: 10, start: 175, count: 10,
         desc: "Part 7C — 2 bài Đoạn Đôi (Double Passages: id 176–185)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 2 nhóm Part 7 Double Passage (id 176..180 và 181..185, mỗi nhóm 5 câu = 10 câu) trả về dạng mảng "groups":
 - Mỗi nhóm PHẢI có mảng "passages" gồm ĐÚNG 2 văn bản liên quan nhau (VD: Email + Bảng giá/Hóa đơn; Quảng cáo + Đơn khiếu nại).
-- Mỗi nhóm PHẢI có ít nhất 2 câu hỏi liên kết thông tin giữa 2 văn bản (phải đọc cả 2 mới tính/suy ra được đáp án).`
+- Mỗi nhóm PHẢI có ít nhất ${diff === "450-600" ? '1–2 câu liên kết thông tin rõ ràng (ngày giờ, giá tiền, tên người)' : '2 câu hỏi liên kết thông tin giữa 2 văn bản (phải đọc cả 2 mới tính/suy ra được đáp án)'}.`
       },
       {
         block: 11, start: 185, count: 15,
         desc: "Part 7D — 3 bài Đoạn Ba (Triple Passages: id 186–200)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, mỗi nhóm 5 câu = 15 câu) trả về dạng mảng "groups":
 - Mỗi nhóm PHẢI có mảng "passages" gồm ĐÚNG 3 văn bản liên kết chặt chẽ (VD: Trang web/Thông báo + Email đặt hàng + Đánh giá/Hóa đơn).
-- Mỗi nhóm PHẢI có ít nhất 2 câu liên kết chéo thông tin giữa 2–3 văn bản (ngày tháng, giá tiền, mã sản phẩm, tên người).`
+- Mỗi nhóm PHẢI có ít nhất ${diff === "450-600" ? '1–2 câu đối chiếu trực quan giữa các văn bản (mã đơn, giá tiền, ngày giao)' : '2 câu liên kết chéo thông tin giữa 2–3 văn bản (ngày tháng, giá tiền, mã sản phẩm, tên người)'}.`
       }
     ];
 
@@ -2125,7 +2162,7 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       sessionId: 0,
       title: "",
       mode: "full_200",
-      difficulty: "600-750",
+      difficulty: "450-600",
       topic: "Ngẫu nhiên chuẩn ETS IIG (Đa lĩnh vực)",
       strictMode: false,
       isFull200: false,
@@ -2300,7 +2337,7 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       const schemaInstruction = `
 QUY TẮC JSON BẮT BUỘC (ETS IIG STANDARD):
 1. Chỉ trả về DUY NHẤT JSON hợp lệ (Array hoặc Object chứa "groups"), KHÔNG bọc markdown, KHÔNG thêm lời dẫn.
-2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."}
+2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."} TUYỆT ĐỐI tuân thủ đúng mức độ khó và giới hạn từ vựng đã ghi ở đầu prompt (KHÔNG tự ý đẩy đề 450–600 hay 600–750 lên mức học thuật C1).
 3. Với Part 1, CHỈ dùng sceneKey trong danh sách sau và viết 1 câu đúng khớp 100% cảnh thật + 3 câu nhiễu ETS:
 ${sceneCatalogSpec}
 4. CẤU TRÚC CHUẨN:
@@ -2492,7 +2529,9 @@ ${sceneCatalogSpec}
               title: `Mini Full-Test Chuẩn IIG 25 Câu (${difficulty})`,
               seconds: 30 * 60,
               vision: p1Keys,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 25 câu (id 1..25) đủ 7 Part trả về dạng "groups":
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(difficulty, "all")}
+Tạo đúng 25 câu (id 1..25) đủ 7 Part trả về dạng "groups":
 - Câu 1–2: Part 1 dùng sceneKey [${p1Keys.join(", ")}], options ["(A)","(B)","(C)","(D)"].
 - Câu 3–5: Part 2 (1 câu gián tiếp, 2 câu Wh/Yes-No), options ["(A)","(B)","(C)"].
 - Câu 6–8: 1 nhóm Part 3 (3 câu kèm visualGraphic bảng biểu).
@@ -2505,27 +2544,37 @@ ${sceneCatalogSpec}
               title: `Luyện Riêng Part 1: 6 Câu Tranh Vision IIG (${difficulty})`,
               seconds: 8 * 60,
               vision: p1Keys,
-              prompt: `Độ khó: ${difficulty}. Tạo đúng 6 câu Part 1 (id 1..6) chuẩn ETS dùng lần lượt 6 sceneKey: [${p1Keys.join(", ")}]. Mỗi câu viết audioScript "(A) ... (B) ... (C) ... (D) ..." khớp 100% ảnh thật, options là ["(A)","(B)","(C)","(D)"].`
+              prompt: `Độ khó: ${difficulty}.
+${getDifficultyCalibrationGuide(difficulty, "part12")}
+Tạo đúng 6 câu Part 1 (id 1..6) chuẩn ETS dùng lần lượt 6 sceneKey: [${p1Keys.join(", ")}]. Mỗi câu viết audioScript "(A) ... (B) ... (C) ... (D) ..." khớp 100% ảnh thật, options là ["(A)","(B)","(C)","(D)"].`
             },
             part2_25: {
               title: `Luyện Riêng Part 2: 25 Câu Hỏi-Đáp Ẩn Chữ (${difficulty})`,
               seconds: 18 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 25 câu Part 2 (id 1..25) chuẩn ETS: gồm ~40% câu trả lời gián tiếp, bẫy đồng âm, câu hỏi đuôi/phủ định/trần thuật. Phân vai Man:/Woman: trong audioScript, options là ["(A)","(B)","(C)"].`
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(difficulty, "part12")}
+Tạo đúng 25 câu Part 2 (id 1..25) chuẩn ETS: ${difficulty === "450-600" ? 'ưu tiên 75–80% câu Wh/Yes-No trả lời trực tiếp rõ ràng, chỉ ~20% câu trả lời gián tiếp dễ đoán' : 'gồm ~35–40% câu trả lời gián tiếp, bẫy đồng âm, câu hỏi đuôi/phủ định/trần thuật'}. Phân vai Man:/Woman: trong audioScript, options là ["(A)","(B)","(C)"].`
             },
             part34_18: {
               title: `Luyện Riêng Part 3 & 4: 6 Đoạn Kèm Bảng Biểu (${difficulty})`,
               seconds: 20 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 6 nhóm (id 1..18, mỗi nhóm 3 câu) trả về dạng "groups": 3 nhóm Part 3 (1 nhóm 3 người nói, 1 nhóm có visualGraphic bảng biểu) + 3 nhóm Part 4 (1 nhóm có visualGraphic bảng biểu, có câu hỏi hàm ý).`
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(difficulty, "part34")}
+Tạo đúng 6 nhóm (id 1..18, mỗi nhóm 3 câu) trả về dạng "groups": 3 nhóm Part 3 (1 nhóm 3 người nói, 1 nhóm có visualGraphic bảng biểu) + 3 nhóm Part 4 (1 nhóm có visualGraphic bảng biểu).`
             },
             part5_30: {
               title: `Luyện Riêng Part 5: 30 Câu Ngữ Pháp & Từ Vựng (${difficulty})`,
               seconds: 15 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 30 câu Part 5 (id 1..30) chuẩn ETS: 15 câu Ngữ pháp + 15 câu Từ vựng/Collocation, chỉ 1 đáp án đúng duy nhất.`
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(difficulty, "part5")}
+Tạo đúng 30 câu Part 5 (id 1..30) chuẩn ETS: ${difficulty === "450-600" ? '18 câu Ngữ pháp cơ bản-trung bình + 12 câu Từ vựng phổ thông TOEIC 500–600 (câu ngắn 10–15 từ, KHÔNG dùng từ C1 hiếm)' : '15 câu Ngữ pháp + 15 câu Từ vựng/Collocation trải dần từ dễ đến khó giống Study4/ETS thật'}, chỉ 1 đáp án đúng duy nhất.`
             },
             part67_24: {
               title: `Luyện Riêng Part 6 & 7: 24 Câu Đọc Hiểu (${difficulty})`,
               seconds: 35 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
+${getDifficultyCalibrationGuide(difficulty, "part67")}
+Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
 - 2 nhóm Part 6 (id 1..8, mỗi bài 4 câu có 1 câu điền cả câu).
 - 2 nhóm Part 7 Single Passage (id 9..14, gồm 1 Text Message Chain + 1 bài có câu chèn [1]-[4]).
 - 2 nhóm Part 7 Double Passage (id 15..24, mỗi bài 2 văn bản × 5 câu có câu liên kết thông tin chéo).`
@@ -2740,9 +2789,11 @@ ${sceneCatalogSpec}
 
       const session = ++activeExam.sessionId;
       try {
-        const prompt = `Độ khó: ${difficulty}. Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] trả về dạng "groups":
+        const prompt = `Độ khó: ${difficulty}.
+${getDifficultyCalibrationGuide(difficulty, "all")}
+Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] trả về dạng "groups":
 - Câu 1–3: Part 2 (options ["(A)","(B)","(C)"]).
-- Câu 4–11: Part 5 (ngữ pháp & từ vựng bẫy ETS).
+- Câu 4–11: Part 5 (ngữ pháp & từ vựng đúng mức độ khó đã chọn).
 - Câu 12–15: 1 nhóm Part 7 (4 câu) lồng ghép các từ vựng/cấu trúc trên.`;
         const parsed = await callAiModelForJson(prompt);
         if (session !== activeExam.sessionId) return;
@@ -3035,7 +3086,7 @@ ${sceneCatalogSpec}
     // =========================================================================
     // 8. ACTIVE CBT EXAM WORKSPACE (TRUE IIG GROUPED SPLIT-SCREEN)
     // =========================================================================
-    function launchExamWorkspace({ title, mode, difficulty = "600-750", topic = "", strictMode, isFull200, blitzMode = false, questions, seconds, secondsTotal = null }) {
+    function launchExamWorkspace({ title, mode, difficulty = "450-600", topic = "", strictMode, isFull200, blitzMode = false, questions, seconds, secondsTotal = null }) {
       activeExam.title = title;
       activeExam.mode = mode;
       activeExam.difficulty = difficulty;
@@ -3455,17 +3506,27 @@ ${sceneCatalogSpec}
         let visionKeys = null;
         if (anchorQ.part === 1) {
           visionKeys = pickRandomSceneKeys(1);
-          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 câu Part 1 (id ${anchorQ.id}) mới hoàn toàn dùng sceneKey "${visionKeys[0]}", audioScript "(A)... (B)... (C)... (D)..." khớp 100% ảnh thật, options ["(A)","(B)","(C)","(D)"].`;
+          prompt = `Độ khó: ${activeExam.difficulty}.
+${getDifficultyCalibrationGuide(activeExam.difficulty, "part12")}
+Tạo lại 1 câu Part 1 (id ${anchorQ.id}) mới hoàn toàn dùng sceneKey "${visionKeys[0]}", audioScript "(A)... (B)... (C)... (D)..." khớp 100% ảnh thật, options ["(A)","(B)","(C)","(D)"].`;
         } else if (anchorQ.part === 2) {
-          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 câu Part 2 (id ${anchorQ.id}) mới hoàn toàn (ưu tiên câu trả lời gián tiếp & bẫy đồng âm), audioScript phân vai Man:/Woman:, options ["(A)","(B)","(C)"].`;
+          prompt = `Độ khó: ${activeExam.difficulty}.
+${getDifficultyCalibrationGuide(activeExam.difficulty, "part12")}
+Tạo lại 1 câu Part 2 (id ${anchorQ.id}) mới hoàn toàn đúng mức độ khó đã chọn, audioScript phân vai Man:/Woman:, options ["(A)","(B)","(C)"].`;
         } else if (anchorQ.part === 5) {
-          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 câu Part 5 (id ${anchorQ.id}) mới chuẩn ETS với đúng 1 đáp án đúng duy nhất và giải thích chi tiết.`;
+          prompt = `Độ khó: ${activeExam.difficulty}.
+${getDifficultyCalibrationGuide(activeExam.difficulty, "part5")}
+Tạo lại 1 câu Part 5 (id ${anchorQ.id}) mới chuẩn ETS với đúng 1 đáp án đúng duy nhất và giải thích chi tiết.`;
         } else if (anchorQ.part === 3 || anchorQ.part === 4) {
           const wantGraphic = Boolean(anchorQ.visualGraphic);
-          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups"${wantGraphic ? ' kèm "visualGraphic" bảng biểu và câu hỏi "Look at the graphic..."' : ''}.`;
+          prompt = `Độ khó: ${activeExam.difficulty}.
+${getDifficultyCalibrationGuide(activeExam.difficulty, "part34")}
+Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups"${wantGraphic ? ' kèm "visualGraphic" bảng biểu và câu hỏi "Look at the graphic..."' : ''}.`;
         } else {
           const docCount = Math.max(1, (anchorQ.passages || []).length);
-          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups" với đúng ${docCount} văn bản trong mảng "passages" chuẩn ETS.`;
+          prompt = `Độ khó: ${activeExam.difficulty}.
+${getDifficultyCalibrationGuide(activeExam.difficulty, "part67")}
+Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups" với đúng ${docCount} văn bản trong mảng "passages" chuẩn ETS.`;
         }
 
         const parsed = await callAiModelForJson(prompt, { visionSceneKeys: visionKeys, retries: 1 });
