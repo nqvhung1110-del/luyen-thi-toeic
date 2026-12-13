@@ -62,6 +62,30 @@
       border-radius: 3px;
       font-weight: 600;
     }
+    .toeic-kw {
+      background-color: rgba(245, 158, 11, 0.24);
+      border-bottom: 2px solid #f59e0b;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 800;
+    }
+    .dark .toeic-kw {
+      background-color: rgba(251, 191, 36, 0.24);
+      color: #fde68a;
+      border-bottom-color: #fbbf24;
+    }
+    .toeic-kw-passage {
+      background-color: rgba(16, 185, 129, 0.22);
+      border-bottom: 2px solid #10b981;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .dark .toeic-kw-passage {
+      background-color: rgba(52, 211, 153, 0.22);
+      color: #a7f3d0;
+      border-bottom-color: #34d399;
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -498,6 +522,16 @@
             <div id="questionPaceBadge" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-emerald-300">
               <span>⏱ Câu này: 00:00</span>
             </div>
+            <button type="button" onclick="exportExamToJsonFile()"
+              title="Xuất bộ đề hiện tại kèm tiến độ đang làm ra file .JSON"
+              class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition">
+              📥 Xuất .JSON
+            </button>
+            <label title="Nhập bộ đề .JSON khác ngay trong phòng thi"
+              class="cursor-pointer bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition">
+              📤 Nhập .JSON
+              <input type="file" id="roomJsonFileInput" accept=".json,application/json" onchange="importExamFromJsonFile(event)" class="hidden" />
+            </label>
             <button type="button" onclick="saveDraftAndExit()"
               class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
               💾 Lưu nháp & Thoát
@@ -542,7 +576,13 @@
                 <span id="roomQuestionPartTag" class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-iig-navy dark:text-blue-300">Part 1</span>
                 <span id="roomGroupBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Nhóm 3 câu</span>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="toggleQuickHintMode()" id="btnQuickHint"
+                  title="Bật/tắt Bí quyết giải nhanh & chỉ thẳng từ khóa mấu chốt (Phím tắt: H)"
+                  class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition">
+                  <span>💡</span>
+                  <span id="btnQuickHintText">Bí quyết</span>
+                </button>
                 <button type="button" onclick="regenerateCurrentGroupOrQuestion()" id="btnRegenerateCurrent"
                   title="Dùng AI tạo lại riêng câu/nhóm này nếu thấy nội dung chưa chuẩn"
                   class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-iig-royal hover:text-iig-royal transition">
@@ -618,6 +658,10 @@
                 <div class="text-xs text-slate-500">Số câu đúng</div>
                 <div id="resultRawCount" class="text-2xl font-extrabold text-emerald-600">0/0</div>
               </div>
+              <button type="button" onclick="exportExamToJsonFile()"
+                class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 transition">
+                📥 Xuất Đề (.JSON)
+              </button>
               <button type="button" onclick="retakeCurrentExam()"
                 class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 transition">
                 ↻ Làm lại đề này
@@ -2098,7 +2142,8 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       bgPaused: false,
       bgRollingDone: true,
       bgFailedBlocks: [],
-      part1ColorMode: false
+      part1ColorMode: false,
+      showQuickHint: false
     };
 
     function mapCorrectLetterToIndex(raw) {
@@ -2833,24 +2878,85 @@ ${sceneCatalogSpec}
     }
 
     function exportExamToJsonFile() {
-      const valid = activeExam.questions.filter(Boolean);
-      const list = valid.length ? valid : normalizeAiResponseToQuestions(OFFLINE_SAMPLE_25, 1, "sample");
+      let sourceQuestions = activeExam.questions.filter(Boolean);
+      let sourceTitle = activeExam.title;
+      let progressData = null;
+
+      if (sourceQuestions.length) {
+        progressData = {
+          answers: activeExam.answers || {},
+          eliminated: activeExam.eliminated || {},
+          flags: activeExam.flags || [],
+          playCounts: activeExam.playCounts || {},
+          questionTimes: activeExam.questionTimes || {},
+          passageHighlights: activeExam.passageHighlights || {},
+          currentIndex: activeExam.currentIndex || 0,
+          secondsLeft: activeExam.secondsLeft,
+          secondsTotal: activeExam.secondsTotal,
+          difficulty: activeExam.difficulty || "600-750",
+          topic: activeExam.topic || "",
+          strictMode: Boolean(activeExam.strictMode),
+          isFull200: Boolean(activeExam.isFull200)
+        };
+      } else {
+        // Fallback to auto-saved draft in localStorage before falling back to sample
+        try {
+          const rawDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+          if (rawDraft) {
+            const draft = JSON.parse(rawDraft);
+            const draftValid = Array.isArray(draft.questions) ? draft.questions.filter(Boolean) : [];
+            if (draftValid.length) {
+              sourceQuestions = draftValid;
+              sourceTitle = draft.title || `Đề Đang Làm Dở (${draftValid.length} câu)`;
+              progressData = {
+                answers: draft.answers || {},
+                eliminated: draft.eliminated || {},
+                flags: draft.flags || [],
+                playCounts: draft.playCounts || {},
+                questionTimes: draft.questionTimes || {},
+                passageHighlights: draft.passageHighlights || {},
+                currentIndex: draft.currentIndex || 0,
+                secondsLeft: draft.secondsLeft,
+                secondsTotal: draft.secondsTotal,
+                difficulty: draft.difficulty || "600-750",
+                topic: draft.topic || "",
+                strictMode: Boolean(draft.strictMode),
+                isFull200: Boolean(draft.isFull200)
+              };
+            }
+          }
+        } catch (e) {}
+      }
+
+      const list = sourceQuestions.length
+        ? sourceQuestions
+        : normalizeAiResponseToQuestions(OFFLINE_SAMPLE_25, 1, "sample");
+
       const bundle = {
         app: "IIG TOEIC CBT Studio v7",
         exportedAt: new Date().toISOString(),
-        title: valid.length ? activeExam.title : "Đề Mẫu Chuẩn IIG (25 câu)",
-        questions: list
+        title: sourceQuestions.length ? (sourceTitle || `Đề TOEIC (${list.length} câu)`) : "Đề Mẫu Chuẩn IIG (25 câu)",
+        questions: list,
+        progress: progressData
       };
+
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `iig-toeic-exam-${Date.now()}.json`;
+      a.download = `iig-toeic-exam-${list.length}q-${Date.now()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`Đã xuất đề (${list.length} câu) ra file .JSON!`, "📥");
+
+      const answeredCnt = progressData ? Object.keys(progressData.answers || {}).length : 0;
+      showToast(
+        answeredCnt > 0
+          ? `Đã xuất ${list.length} câu + tiến độ (${answeredCnt} câu đã làm) ra .JSON!`
+          : `Đã xuất đề (${list.length} câu) ra file .JSON!`,
+        "📥"
+      );
     }
 
     function importExamFromJsonFile(event) {
@@ -2863,18 +2969,52 @@ ${sceneCatalogSpec}
           const parsed = JSON.parse(String(e.target.result || "{}"));
           const normalized = normalizeAiResponseToQuestions(parsed, 1, "import");
           if (!normalized.length) throw new Error("File JSON không chứa danh sách câu hỏi hợp lệ.");
-          const strictMode = document.getElementById("examStrictModeSelect").value === "strict";
+
+          stopAudioPlayback();
+          cancelAutoPlayCountdown();
+          clearInterval(activeExam.timerId);
+
+          const prog = parsed && typeof parsed.progress === "object" ? parsed.progress : null;
+          const strictMode = prog && typeof prog.strictMode === "boolean"
+            ? prog.strictMode
+            : (document.getElementById("examStrictModeSelect").value === "strict");
+
           activeExam.sessionId++;
-          const secs = normalized.length >= 180 ? 120 * 60 : Math.max(10 * 60, normalized.length * 45);
+          const defaultSecs = normalized.length >= 180 ? 120 * 60 : Math.max(10 * 60, normalized.length * 45);
+          const secsLeft = (prog && Number(prog.secondsLeft) > 0) ? Number(prog.secondsLeft) : defaultSecs;
+          const secsTotal = (prog && Number(prog.secondsTotal) > 0) ? Number(prog.secondsTotal) : defaultSecs;
+
           launchExamWorkspace({
             title: parsed.title || `Đề Nhập JSON (${normalized.length} câu)`,
             mode: "json_import",
+            difficulty: prog?.difficulty || "600-750",
+            topic: prog?.topic || "",
             strictMode,
             isFull200: normalized.length === 200,
             questions: normalized,
-            seconds: secs
+            seconds: secsLeft,
+            secondsTotal: secsTotal
           });
-          showToast(`Đã nạp ${normalized.length} câu từ file JSON!`, "📤");
+
+          if (prog) {
+            activeExam.answers = prog.answers || {};
+            activeExam.eliminated = prog.eliminated || {};
+            activeExam.flags = Array.isArray(prog.flags) ? prog.flags : [];
+            activeExam.playCounts = prog.playCounts || {};
+            activeExam.questionTimes = prog.questionTimes || {};
+            activeExam.passageHighlights = prog.passageHighlights || {};
+            activeExam.currentIndex = Math.min(Math.max(0, Number(prog.currentIndex) || 0), normalized.length - 1);
+            renderActiveQuestion();
+            autoSaveDraftExam();
+          }
+
+          const restoredAns = prog ? Object.keys(prog.answers || {}).length : 0;
+          showToast(
+            restoredAns > 0
+              ? `Đã nạp ${normalized.length} câu & khôi phục ${restoredAns} câu đã làm!`
+              : `Đã nạp ${normalized.length} câu từ file JSON!`,
+            "📤"
+          );
         } catch (err) {
           showToast(`Lỗi đọc file JSON: ${err.message}`, "❌");
         }
@@ -2909,6 +3049,7 @@ ${sceneCatalogSpec}
       activeExam.secondsTotal = secondsTotal || seconds;
       activeExam.secondsLeft = (isFull200 && strictMode && seconds === 120 * 60) ? 45 * 60 : seconds;
       activeExam.matrixFilter = "all";
+      activeExam.showQuickHint = false;
       updateRoomTimerLabel();
 
       document.getElementById("cbtLobbyScreen").classList.add("hidden");
@@ -3089,19 +3230,36 @@ ${sceneCatalogSpec}
       showToast("Đã xóa toàn bộ nét bôi vàng trên đoạn văn này", "🧹");
     }
 
-    function formatPassageHtml(text, activeId, highlights = []) {
+    function formatPassageHtml(text, activeId, highlights = [], autoKeywords = []) {
       if (!text) return "";
       let safe = escapeHtml(text);
 
-      // Single-pass combined regex sorted longest-first so words like "class" or "mark" never corrupt <mark class="toeic-hl">
-      if (Array.isArray(highlights) && highlights.length) {
-        const terms = [...new Set(highlights)]
+      // Single-pass combined regex sorted longest-first so words like "class" or "mark" never corrupt HTML tags
+      const userMap = new Set(
+        (Array.isArray(highlights) ? highlights : [])
           .filter((p) => typeof p === "string" && p.trim().length >= 2)
-          .sort((a, b) => b.length - a.length)
-          .map((p) => escapeHtml(p.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-        if (terms.length) {
-          safe = safe.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="toeic-hl">$1</mark>`);
-        }
+          .map((p) => escapeHtml(p.trim()).toLowerCase())
+      );
+      const combinedTerms = [
+        ...(Array.isArray(highlights) ? highlights : []),
+        ...(Array.isArray(autoKeywords) ? autoKeywords : [])
+      ]
+        .filter((p) => typeof p === "string" && p.trim().length >= 2)
+        .map((p) => escapeHtml(p.trim()));
+
+      const uniqueTerms = [...new Set(combinedTerms)].sort((a, b) => b.length - a.length);
+      if (uniqueTerms.length) {
+        const escapedPattern = uniqueTerms
+          .map((p) => {
+            const esc = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return /^[A-Za-z0-9]+$/.test(p) ? `\\b${esc}\\b` : esc;
+          })
+          .join("|");
+        safe = safe.replace(new RegExp(`(${escapedPattern})`, "gi"), (match) => {
+          return userMap.has(match.toLowerCase())
+            ? `<mark class="toeic-hl">${match}</mark>`
+            : `<span class="toeic-kw-passage">${match}</span>`;
+        });
       }
 
       // Highlight Part 6 blanks [131] or Part 7 insertion slots [1]..[4]
@@ -3430,6 +3588,381 @@ ${sceneCatalogSpec}
       renderActiveQuestion();
     }
 
+    // =========================================================================
+    // 8B. SMART FAST-SOLVE KEYWORD X-RAY ENGINE (PART 1–7, OFFLINE 0 TOKEN)
+    // =========================================================================
+    const TOEIC_STOPWORDS = new Set([
+      "the","and","for","that","this","with","from","have","will","been","were","what","when","where",
+      "which","while","about","into","your","their","there","they","them","would","could","should",
+      "does","did","are","was","has","had","not","but","can","all","any","one","two","out","who",
+      "why","how","most","more","some","such","than","then","also","only","very","just","like","says",
+      "said","mean","writing","speaker","speakers","man","woman","following","according","based","both",
+      "passage","passages","document","documents","choose","best","answer","blank","position","option"
+    ]);
+
+    function toggleQuickHintMode() {
+      if (activeExam.strictMode) {
+        showToast("Chế độ Thi Thật IIG khóa nút Bí quyết giải nhanh!", "🔒");
+        return;
+      }
+      activeExam.showQuickHint = !activeExam.showQuickHint;
+      renderActiveQuestion();
+      if (activeExam.showQuickHint) {
+        showToast("Đã bật Bí quyết giải nhanh & tô sáng từ khóa mấu chốt!", "💡");
+      }
+    }
+
+    function highlightTermsInText(rawText, terms = []) {
+      const safe = escapeHtml(rawText || "");
+      const cleanTerms = [...new Set(
+        (terms || []).filter((t) => typeof t === "string" && t.trim().length >= 2)
+      )].sort((a, b) => b.length - a.length);
+      if (!cleanTerms.length) return safe;
+      const pattern = cleanTerms
+        .map((t) => {
+          const esc = escapeHtml(t.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return /^[A-Za-z0-9]+$/.test(t.trim()) ? `\\b${esc}\\b` : esc;
+        })
+        .join("|");
+      return safe.replace(new RegExp(`(${pattern})`, "gi"), `<span class="toeic-kw">$1</span>`);
+    }
+
+    function extractContentKeywords(str, maxCount = 5) {
+      const matches = String(str || "").match(/[A-Za-z0-9'-]+/g) || [];
+      const seen = new Set();
+      const out = [];
+      for (const w of matches) {
+        const clean = w.replace(/^'+|'+$/g, "");
+        const low = clean.toLowerCase();
+        if (clean.length < 3 || TOEIC_STOPWORDS.has(low) || seen.has(low)) continue;
+        seen.add(low);
+        out.push(clean);
+        if (out.length >= maxCount) break;
+      }
+      return out;
+    }
+
+    function stripOptPrefix(opt) {
+      return String(opt || "").replace(/^\([A-D]\)\s*/i, "").trim();
+    }
+
+    function analyzeGrammarAroundBlank(beforeText, afterText, options) {
+      const bTokens = (beforeText.match(/[A-Za-z0-9'-]+/g) || []);
+      const aTokens = (afterText.match(/[A-Za-z0-9'-]+/g) || []);
+      const prev1 = (bTokens[bTokens.length - 1] || "").toLowerCase();
+      const prev2 = (bTokens[bTokens.length - 2] || "").toLowerCase();
+      const next1 = (aTokens[0] || "").toLowerCase();
+      const next2 = (aTokens[1] || "").toLowerCase();
+      const prevPair = prev2 ? `${bTokens[bTokens.length - 2]} ${bTokens[bTokens.length - 1]}` : (bTokens[bTokens.length - 1] || "");
+      const nextPair = next2 ? `${aTokens[0]} ${aTokens[1]}` : (aTokens[0] || "");
+
+      const optWords = (options || []).map(stripOptPrefix);
+      const lowerOpts = optWords.map((w) => w.toLowerCase());
+      const firstWords = lowerOpts.map((w) => w.split(/\s+/)[0] || "");
+
+      // Check Word Form (at least 3 options share 4+ char prefix)
+      let isWordForm = false;
+      if (firstWords.length >= 3 && firstWords[0].length >= 4) {
+        const prefix4 = firstWords[0].slice(0, 4);
+        const matchCnt = firstWords.filter((w) => w.startsWith(prefix4)).length;
+        if (matchCnt >= 3) isWordForm = true;
+      }
+
+      const isPronounSet = lowerOpts.filter((w) => /^(he|him|his|himself|she|her|hers|herself|they|them|their|theirs|themselves|we|us|our|ours|ourselves|it|its|itself|you|your|yours|yourself)$/.test(w)).length >= 3;
+      const isRelativeSet = lowerOpts.filter((w) => /^(who|whom|whose|which|that|where|when|what)$/.test(w)).length >= 3;
+      const isPrepConjSet = lowerOpts.filter((w) => /^(although|though|even though|despite|in spite of|because|because of|due to|since|while|during|unless|until|whereas|following|regarding|before|after|between|among)$/.test(w)).length >= 3;
+
+      const possessives = new Set(["my","your","his","her","its","our","their"]);
+      const articles = new Set(["a","an","the"]);
+      const preps = new Set(["in","on","at","for","to","of","with","by","from","about","after","before","during","under","over","through","between","among","into","without","against"]);
+      const beVerbs = new Set(["be","is","are","was","were","been","being"]);
+      const modals = new Set(["will","would","can","could","should","must","may","might","shall"]);
+
+      const anchorKeywords = [];
+      if (prevPair) anchorKeywords.push(prevPair);
+      if (next1) anchorKeywords.push(aTokens[0]);
+
+      let tag = "Từ vựng / Ngữ cảnh";
+      let tip = "Dịch nhanh cụm từ ngay trước và sau chỗ trống để bắt collocation (cụm từ đi kèm chuẩn thương mại).";
+
+      if (isPronounSet) {
+        tag = "Đại từ & Tính từ sở hữu";
+        if (prev1 === "by" && !next1) {
+          tip = `Thấy "${prev1} _______" ở cuối câu → chọn Đại từ phản thân (-self / -selves).`;
+        } else if (next1 && !preps.has(next1)) {
+          tip = `Ngay sau chỗ trống là danh từ/cụm danh từ ("${nextPair}") → cần Tính từ sở hữu (their, his, her, its, our).`;
+        } else {
+          tip = `Xét vị trí chỗ trống: làm chủ ngữ (they/he/she), tân ngữ sau động từ/giới từ (them/him/her), hay sở hữu độc lập (theirs/ours).`;
+        }
+      } else if (isRelativeSet) {
+        tag = "Mệnh đề quan hệ (Who/Which/Whose)";
+        tip = `Nhìn danh từ đứng ngay trước chỗ trống ("${prevPair}") xem chỉ NGƯỜI hay VẬT, và nhìn từ ngay sau ("${aTokens[0] || ""}"): + Động từ → who/which; + Danh từ → whose (sở hữu).`;
+      } else if (isPrepConjSet) {
+        tag = "Giới từ vs. Liên từ";
+        tip = `Nhìn cụm phía sau chỗ trống ("${nextPair}..."): nếu chỉ là Cụm Danh từ / V-ing → chọn GIỚI TỪ (Despite, Because of, Due to, During); nếu có Chủ ngữ + Động từ (S + V) → chọn LIÊN TỪ (Although, Because, While, Unless).`;
+      } else if (isWordForm) {
+        tag = "Từ loại (Word Form) — Giải trong 5 giây";
+        if (possessives.has(prev1) && (preps.has(next1) || !next1)) {
+          tip = `Sau tính từ sở hữu ("${bTokens[bTokens.length - 1]}") và trước giới từ/cuối câu ("${aTokens[0] || "cuối câu"}") → CHẮC CHẮN cần Danh từ (Noun: -ness, -tion, -ment, -ity, -ance, -ence).`;
+        } else if (articles.has(prev1) && (preps.has(next1) || !next1)) {
+          tip = `Sau mạo từ ("${bTokens[bTokens.length - 1]}") và trước giới từ ("${aTokens[0] || "cuối câu"}") → cần Danh từ (Noun).`;
+        } else if ((articles.has(prev1) || possessives.has(prev1)) && next1 && !preps.has(next1)) {
+          tip = `Đứng giữa "${bTokens[bTokens.length - 1]}" và danh từ "${aTokens[0]}" → thường cần Tính từ (Adj: -ive, -al, -able, -ous, -ed/-ing) bổ nghĩa cho danh từ phía sau.`;
+        } else if (beVerbs.has(prev1) && (preps.has(next1) || !next1)) {
+          tip = `Cấu trúc "${prevPair} _______ ${aTokens[0] || ""}" không có tân ngữ trực tiếp phía sau → ưu tiên Bị động (V3/ed) hoặc Tính từ.`;
+        } else if (beVerbs.has(prev1) && next1) {
+          tip = `Đứng giữa động từ to-be ("${bTokens[bTokens.length - 1]}") và "${aTokens[0]}" (tính từ / V3-ed) → thường cần Trạng từ (-ly) bổ nghĩa.`;
+        } else if (modals.has(prev1)) {
+          tip = `Sau động từ khuyết thiếu ("${bTokens[bTokens.length - 1]}") → cần Động từ nguyên mẫu (V-inf), hoặc trạng từ (-ly) nếu sau chỗ trống đã có V-inf.`;
+        } else if (preps.has(prev1) && (preps.has(next1) || !next1)) {
+          tip = `Sau giới từ ("${bTokens[bTokens.length - 1]}") → cần Danh từ (Noun) hoặc V-ing.`;
+        } else {
+          tip = `Xét trực tiếp 2 từ kề chỗ trống: "${prevPair}" + _______ + "${aTokens[0] || ""}" để xác định cần Danh từ, Tính từ, Động từ hay Trạng từ (-ly).`;
+        }
+      } else {
+        const avgLen = optWords.reduce((s, w) => s + w.split(/\s+/).length, 0) / Math.max(1, optWords.length);
+        if (avgLen >= 5) {
+          tag = "Điền cả câu (Sentence Insertion)";
+          tip = "Đọc kỹ câu ngay TRƯỚC và câu ngay SAU chỗ trống; tìm từ nối logic (This, These, However, Therefore) khớp mạch văn.";
+        } else {
+          const ctxKws = [...extractContentKeywords(beforeText.slice(-50), 2), ...extractContentKeywords(afterText.slice(0, 50), 2)];
+          anchorKeywords.push(...ctxKws);
+        }
+      }
+
+      return { tag, tip, anchorKeywords: [...new Set(anchorKeywords.filter(Boolean))] };
+    }
+
+    function analyzeFastSolveHint(q, groupItems = []) {
+      if (!q) return null;
+      const part = Number(q.part);
+
+      // PART 1: Photographs
+      if (part === 1) {
+        const scene = PART1_SCENES[q.sceneKey];
+        const caption = (q.sceneCaptionVi || scene?.captionVi || "").toLowerCase();
+        const hasPeople = /(người|đồng nghiệp|nhân viên|hành khách|kỹ sư|công nhân|thuyết trình|ngồi|đứng|đi)/.test(caption);
+        const script = String(q.audioScript || "");
+        const verbs = [...new Set((script.match(/\b[a-z]+(?:ing|ed)\b/gi) || []).filter((w) => w.length > 4 && !/^(marked|building|morning|during)$/i.test(w)))].slice(0, 6);
+        return {
+          badge: "Bí quyết Part 1 — Soi Tranh & Bắt Động Từ",
+          chips: verbs.length ? verbs : ["Chủ ngữ", "Động từ V-ing", "Trạng thái bị động", "Giới từ vị trí"],
+          questionKeywords: [],
+          passageKeywords: [],
+          bullets: [
+            hasPeople
+              ? "Tranh CÓ NGƯỜI: Tập trung nghe đúng Chủ ngữ (a man / a woman / some people) + hành động V-ing đang diễn ra (tay cầm gì, mắt nhìn đâu)."
+              : "Tranh KHÔNG CÓ NGƯỜI (cảnh/đồ vật): Loại ngay câu có 'being + V3/ed' (đang được ai đó làm); chọn câu chỉ trạng thái (have been + V3/ed, are arranged/stacked/parked).",
+            verbs.length
+              ? `Các từ khóa hành động/trạng thái xuất hiện trong băng (chưa theo thứ tự): ${verbs.join(", ")}.`
+              : "Nghe kỹ giới từ vị trí (on, next to, in front of, along) để loại câu sai vị trí."
+          ]
+        };
+      }
+
+      // PART 2: Question-Response
+      if (part === 2) {
+        const script = String(q.audioScript || "");
+        const beforeA = script.split(/\(A\)/i)[0] || "";
+        const qLine = beforeA.replace(/^(?:Man|Woman|Speaker\s*[A-C])\s*:\s*/i, "").trim();
+        const first3 = (qLine.match(/[A-Za-z'-]+/g) || []).slice(0, 3).join(" ");
+        const lowQ = qLine.toLowerCase();
+
+        let qType = "Câu hỏi giao tiếp / Trần thuật";
+        let strategy = "Nghe ý chính cả câu hỏi; đáp án đúng thường là lời phản hồi tự nhiên hoặc câu trả lời gián tiếp.";
+        if (/^when\b/.test(lowQ)) {
+          qType = "Câu hỏi WHEN (Thời gian)";
+          strategy = "Bắt mốc thời gian (tomorrow, Friday, at 3 PM, by next week, until...) hoặc câu gián tiếp ('Ask...', 'It hasn't been finalized').";
+        } else if (/^where\b/.test(lowQ)) {
+          qType = "Câu hỏi WHERE (Địa điểm)";
+          strategy = "Bắt giới từ nơi chốn (in, on, at, next to, on the third floor, at the front desk) hoặc chỉ sang người khác biết.";
+        } else if (/^who\b/.test(lowQ)) {
+          qType = "Câu hỏi WHO (Người / Phòng ban)";
+          strategy = "Bắt tên riêng (Mr./Ms. ...), chức vụ (the manager, the supervisor) hoặc phòng ban (HR, accounting, IT).";
+        } else if (/^why\b/.test(lowQ)) {
+          qType = "Câu hỏi WHY (Lý do)";
+          strategy = "Không nhất thiết có 'Because' — để ý cụm 'To + V', 'Due to...', hoặc một lý do ngắn gọn trực tiếp.";
+        } else if (/^how\s+(long|much|many|often|far)\b/.test(lowQ)) {
+          qType = `Câu hỏi ${first3.toUpperCase()}`;
+          strategy = "Nghe số lượng, thời lượng, giá tiền hoặc tần suất khớp đúng với từ để hỏi.";
+        } else if (/^(shouldn't|don't|didn't|isn't|aren't|haven't|won't|can't)\b/.test(lowQ) || /,\s*(isn't|aren't|don't|didn't|won't|haven't|can't)\s+\w+\?$/.test(lowQ)) {
+          qType = "Câu hỏi Phủ định / Câu hỏi Đuôi";
+          strategy = "Thường mang nghĩa đề xuất hoặc xác nhận → hay đáp bằng 'Good idea', 'Actually...', 'Yes, let's...'.";
+        } else if (/\bor\b/.test(lowQ)) {
+          qType = "Câu hỏi Lựa chọn (A or B)";
+          strategy = "LOẠI ngay đáp án có Yes/No! Chọn 1 trong 2 phương án, 'Either/Neither', hoặc một lựa chọn thứ 3.";
+        } else if (/^(do|does|did|is|are|was|were|have|has|will|would|can|could|may)\b/.test(lowQ)) {
+          qType = "Câu hỏi Yes / No";
+          strategy = "Bắt đầu bằng Yes/No/Sure/Of course hoặc trả lời gián tiếp không cần Yes/No.";
+        }
+
+        const optPart = script.slice(beforeA.length);
+        const qWords = extractContentKeywords(qLine, 8);
+        const traps = qWords.filter((w) => new RegExp(`\\b${w.slice(0, Math.max(4, w.length - 1))}`, "i").test(optPart));
+
+        return {
+          badge: `Bí quyết Part 2 — ${qType}`,
+          chips: [first3 || "3 từ đầu", ...(traps.length ? traps.map((t) => `⚠️ Bẫy lặp: ${t}`) : ["Cảnh giác bẫy lặp từ"])],
+          questionKeywords: [],
+          passageKeywords: [],
+          bullets: [
+            `Trọng tâm 3 từ đầu: "${first3 || "..."}" → ${strategy}`,
+            traps.length
+              ? `⚠️ Cảnh giác bẫy lặp từ / đồng âm ETS: từ "${traps.join(", ")}" lặp lại trong phương án nhiễu — đừng chọn chỉ vì nghe quen tai!`
+              : "Luôn để ý đáp án gián tiếp (I'm not sure / Ask... / Let me check) — chiếm ~40% câu khó Part 2."
+          ]
+        };
+      }
+
+      // PART 3 & PART 4: Conversations & Talks
+      if (part === 3 || part === 4) {
+        const items = groupItems.length ? groupItems.map((g) => g.q) : [q];
+        const allQKeywords = [];
+        const perQBullets = items.map((itemQ) => {
+          const qt = String(itemQ.question || "");
+          const low = qt.toLowerCase();
+          const kws = extractContentKeywords(qt, 4);
+          allQKeywords.push(...kws);
+
+          let cue = "Bắt từ khóa chính & cách diễn đạt tương đương (paraphrase).";
+          if (/look at the graphic|chart|table|map|schedule|list/.test(low)) {
+            cue = "Câu BẢNG BIỂU: Nhìn trước các cột trong bảng; đáp án nằm ở cột KHÔNG được đọc trực tiếp trong Audio.";
+          } else if (/mainly discussing|main purpose|topic|mostly about/.test(low)) {
+            cue = "Câu CHỦ ĐỀ: Nghe thật kỹ 2–3 câu ĐẦU TIÊN của băng.";
+          } else if (/mean when|imply/.test(low)) {
+            cue = "Câu HÀM Ý: Đợi đến đúng câu trích dẫn và nghe kỹ ngữ cảnh ngay trước/sau câu đó.";
+          } else if (/do next|will the (man|woman)|probably do/.test(low)) {
+            cue = "Câu HÀNH ĐỘNG TIẾP THEO: Thường rơi vào 2–3 câu CUỐI của đoạn hội thoại.";
+          } else if (/woman/.test(low)) {
+            cue = "Chú ý lời NGƯỜI NỮ (Woman) — loại thông tin do người nam nói.";
+          } else if (/\bman\b/.test(low)) {
+            cue = "Chú ý lời NGƯỜI NAM (Man) — loại thông tin do người nữ nói.";
+          }
+          return `Câu ${itemQ.id} (${kws.slice(0, 3).join(", ")}): ${cue}`;
+        });
+
+        return {
+          badge: `Bí quyết Part ${part} — Skimming Từ Khóa Trước Khi Nghe`,
+          chips: [...new Set(allQKeywords)].slice(0, 7),
+          questionKeywords: [...new Set(allQKeywords)],
+          passageKeywords: [],
+          bullets: perQBullets
+        };
+      }
+
+      // PART 5: Incomplete Sentences
+      if (part === 5) {
+        const qText = String(q.question || "");
+        const parts = qText.split(/_{3,}/);
+        const before = parts[0] || "";
+        const after = parts[1] || "";
+        const res = analyzeGrammarAroundBlank(before, after, q.options);
+        return {
+          badge: `Bí quyết Part 5 — ${res.tag}`,
+          chips: res.anchorKeywords.length ? res.anchorKeywords : ["Trước & sau chỗ trống"],
+          questionKeywords: res.anchorKeywords,
+          passageKeywords: [],
+          bullets: [res.tip]
+        };
+      }
+
+      // PART 6: Text Completion
+      if (part === 6) {
+        const anchorQ = groupItems[0]?.q || q;
+        const passageText = (anchorQ.passages || q.passages || [])[0]?.content || "";
+        const marker = `[${q.id}]`;
+        const pos = passageText.indexOf(marker);
+        const before = pos >= 0 ? passageText.slice(Math.max(0, pos - 70), pos) : "";
+        const after = pos >= 0 ? passageText.slice(pos + marker.length, pos + marker.length + 70) : "";
+        const res = analyzeGrammarAroundBlank(before, after, q.options);
+        return {
+          badge: `Bí quyết Part 6 (Vị trí [${q.id}]) — ${res.tag}`,
+          chips: res.anchorKeywords.length ? res.anchorKeywords : [`Vị trí [${q.id}]`],
+          questionKeywords: [`[${q.id}]`],
+          passageKeywords: res.anchorKeywords,
+          bullets: [res.tip]
+        };
+      }
+
+      // PART 7: Reading Comprehension
+      const qt = String(q.question || "");
+      const low = qt.toLowerCase();
+      const qKws = extractContentKeywords(qt, 5);
+      const anchorQ = groupItems[0]?.q || q;
+      const passages = anchorQ.passages || q.passages || [];
+
+      const quoted = [...qt.matchAll(/["']([^"']{2,40})["']/g)].map((m) => m[1]);
+      const searchPool = [...new Set([...quoted, ...qKws])];
+      const matchedPassageKws = [];
+      const tabHits = [];
+
+      passages.forEach((p) => {
+        const content = String(p.content || "");
+        let hits = 0;
+        searchPool.forEach((kw) => {
+          const stem = kw.length > 5 ? kw.slice(0, kw.length - 1) : kw;
+          const m = content.match(new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[A-Za-z0-9'-]*\\b`, "i"));
+          if (m) {
+            hits++;
+            matchedPassageKws.push(m[0]);
+          }
+        });
+        if (hits > 0) tabHits.push(`${p.label} (${hits} từ khớp)`);
+      });
+
+      let p7Type = "Đọc quét từ khóa (Scanning)";
+      let p7Tip = "Dùng các từ khóa đã bôi màu xanh trong bài đọc để định vị đúng câu chứa thông tin, rồi so paraphrase với 4 đáp án.";
+      if (/\bnot\b|\bexcept\b/.test(low)) {
+        p7Type = "Câu hỏi NOT / EXCEPT";
+        p7Tip = "Đọc 4 đáp án trước → dò loại trừ 3 đáp án CÓ xuất hiện trong bài (dạng này nên làm sau cùng trong nhóm).";
+      } else if (/closest in meaning/.test(low)) {
+        p7Type = "Từ đồng nghĩa trong ngữ cảnh";
+        p7Tip = "Tìm đúng từ trong ngoặc kép trên bài đọc, đọc trọn 1 câu chứa nó rồi thay thử từng đáp án vào xem hợp nghĩa nhất.";
+      } else if (/purpose|why was .* written|mainly about/.test(low)) {
+        p7Type = "Câu hỏi Mục đích chính";
+        p7Tip = "Đọc ngay dòng Subject / Tiêu đề + 2 câu đầu tiên của đoạn 1 (không cần đọc hết cả bài).";
+      } else if (/both|all three|cross|based on/.test(low) || passages.length > 1) {
+        p7Type = passages.length > 1 ? "Liên kết đa văn bản (Double/Triple)" : "Đọc quét chi tiết";
+        p7Tip = tabHits.length
+          ? `Manh mối xuất hiện ở: ${tabHits.join(" • ")}. Đối chiếu ngày tháng, tên riêng hoặc số lượng giữa các văn bản.`
+          : "Kiểm tra mốc thời gian, giá tiền, tên riêng hoặc mã sản phẩm lặp lại giữa Văn bản 1 và Văn bản 2/3.";
+      }
+
+      return {
+        badge: `Bí quyết Part 7 (Câu ${q.id}) — ${p7Type}`,
+        chips: [...new Set([...quoted, ...qKws])].slice(0, 6),
+        questionKeywords: [...new Set([...quoted, ...qKws, ...(low.includes("not") ? ["NOT"] : [])])],
+        passageKeywords: [...new Set(matchedPassageKws)].slice(0, 8),
+        bullets: [p7Tip]
+      };
+    }
+
+    function renderQuickHintBanner(hint) {
+      if (!activeExam.showQuickHint || !hint) return "";
+      return `
+        <div class="bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-400/70 rounded-2xl p-3.5 space-y-2 text-xs shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+              <span>💡</span>
+              <span>${escapeHtml(hint.badge)}</span>
+            </span>
+            <button type="button" onclick="toggleQuickHintMode()" class="text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline">
+              Ẩn bí quyết ✕
+            </button>
+          </div>
+          ${hint.chips && hint.chips.length ? `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Từ khóa:</span>
+              ${hint.chips.map((c) => `<span class="px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/70 text-amber-950 dark:text-amber-200 font-extrabold text-[11px]">${escapeHtml(c)}</span>`).join("")}
+            </div>
+          ` : ""}
+          <ul class="space-y-1 text-slate-800 dark:text-slate-200 leading-relaxed list-disc pl-4">
+            ${(hint.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
     let lastRenderedGroupSig = "";
 
     function renderActiveQuestion() {
@@ -3500,6 +4033,23 @@ ${sceneCatalogSpec}
         ? "inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-300 text-slate-950 transition"
         : "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-amber-50 transition";
 
+      const hintBtn = document.getElementById("btnQuickHint");
+      const hintBtnText = document.getElementById("btnQuickHintText");
+      if (hintBtn && hintBtnText) {
+        if (activeExam.strictMode) {
+          hintBtnText.textContent = "Khóa (IIG)";
+          hintBtn.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-60 cursor-not-allowed";
+        } else if (activeExam.showQuickHint) {
+          hintBtnText.textContent = "Đang bật";
+          hintBtn.className = "inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-amber-400 bg-amber-400 text-slate-950 shadow-sm transition";
+        } else {
+          hintBtnText.textContent = "Bí quyết";
+          hintBtn.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition";
+        }
+      }
+
+      const activeHint = (!activeExam.strictMode && activeExam.showQuickHint) ? analyzeFastSolveHint(q, groupItems) : null;
+
       // PART 1: Authentic 4:3 Grayscale IIG CBT Photo (1 photo locked to 1 sceneKey)
       if (q.part === 1) {
         const scene = PART1_SCENES[q.sceneKey] || PART1_SCENES.office_meeting;
@@ -3520,6 +4070,7 @@ ${sceneCatalogSpec}
               </div>
             </div>
             ${renderAudioPlayerWidget(q)}
+            ${renderQuickHintBanner(activeHint)}
             ${renderOptionsListHtml(q)}
           </div>
         `;
@@ -3543,6 +4094,7 @@ ${sceneCatalogSpec}
         const leftPanelHtml = `
           <div class="space-y-3 lg:sticky lg:top-4">
             ${anchorQ.audioScript ? renderAudioPlayerWidget(anchorQ) : ""}
+            ${renderQuickHintBanner(activeHint)}
             ${anchorQ.visualGraphic ? renderVisualGraphicTable(anchorQ.visualGraphic) : ""}
             ${passages.length ? `
               <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
@@ -3583,7 +4135,7 @@ ${sceneCatalogSpec}
 
                 <div id="activePassageContainer" onmouseup="handlePassageTextHighlight('${escapeHtml(groupKey)}')"
                   class="cbt-allow-select p-4 max-h-[420px] overflow-y-auto ${fontSizeCls}">
-                  ${formatPassageHtml(passages[activeTabIdx].content, q.id, highlights)}
+                  ${formatPassageHtml(passages[activeTabIdx].content, q.id, highlights, activeHint ? activeHint.passageKeywords : [])}
                 </div>
 
                 <div class="px-3 py-2 border-t border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/60 flex items-center justify-between gap-2 text-[11px]">
@@ -3618,7 +4170,7 @@ ${sceneCatalogSpec}
                     <span class="text-xs font-extrabold text-iig-navy dark:text-amber-300">Câu ${itemQ.id}</span>
                     ${activeExam.flags.includes(itemQ.id) ? `<span class="text-[10px] font-extrabold bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full">🚩 Xem lại</span>` : ""}
                   </div>
-                  <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug mb-2.5">${escapeHtml(itemQ.question)}</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug mb-2.5">${activeHint ? highlightTermsInText(itemQ.question, activeHint.questionKeywords) : escapeHtml(itemQ.question)}</div>
                   ${renderOptionsListHtml(itemQ, true)}
                 </div>
               `;
@@ -3641,10 +4193,14 @@ ${sceneCatalogSpec}
       }
 
       // PART 2 & PART 5: Single-Column Layout
+      const renderedP25Question = (activeHint && q.part === 5)
+        ? highlightTermsInText(q.question, activeHint.questionKeywords)
+        : escapeHtml(q.question);
       body.innerHTML = `
         <div class="space-y-4">
           ${q.audioScript ? renderAudioPlayerWidget(q) : ""}
-          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(q.question)}</div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">${renderedP25Question}</div>
+          ${renderQuickHintBanner(activeHint)}
           ${renderOptionsListHtml(q)}
         </div>
       `;
@@ -4621,6 +5177,9 @@ Hãy chỉ rõ:
         } else if (e.key === "ArrowRight") {
           e.preventDefault();
           navigateGroupOrQuestion(1);
+        } else if (k === "h") {
+          e.preventDefault();
+          toggleQuickHintMode();
         } else if (e.key === " ") {
           e.preventDefault();
           if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.paused)) {
