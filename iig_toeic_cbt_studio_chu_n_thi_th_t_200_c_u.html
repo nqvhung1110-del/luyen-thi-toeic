@@ -2058,7 +2058,7 @@ ${partSpecific.part67}`}`;
         desc: "Part 1 (6 câu Tranh Vision) + Part 2 (19 câu Hỏi-Đáp)",
         buildPrompt: (diff, topic, sceneKeys) => `Độ khó: ${diff}. Chủ đề chung: ${topic}.
 ${getDifficultyCalibrationGuide(diff, "part12")}
-Tạo đúng 25 câu (id 1..25) chuẩn đề thi thật ETS IIG:
+Tạo đúng 25 câu (id 1..25) chuẩn đề thi thật ETS IIG, trả về DUY NHẤT 1 mảng JSON trực tiếp [ ... ] gồm 25 object (KHÔNG bọc thành object part1/part2 riêng):
 - Câu 1–6 (Part 1): Dùng ĐÚNG 6 mã sceneKey sau theo thứ tự: [${sceneKeys.join(", ")}]. Với mỗi câu, nhìn ảnh thật (hoặc visualFacts) viết audioScript gồm đúng 4 câu mô tả ngắn chuẩn ETS "(A) ... (B) ... (C) ... (D) ..." (1 câu đúng tuyệt đối dùng thì Hiện tại tiếp diễn hoặc Bị động chỉ trạng thái khớp ảnh, 3 câu nhiễu bẫy đồng âm/sai chủ ngữ/sai vị trí đồ vật). Trường options PHẢI là ["(A)","(B)","(C)","(D)"].
 - Câu 7–25 (Part 2): 19 câu Hỏi-Đáp phân vai Man:/Woman:. ${diff === "450-600" ? 'Tỷ lệ chắc điểm 550+: 11 câu Wh-question trả lời trực tiếp, 5 câu Yes/No rõ nghĩa, chỉ 3 câu trả lời gián tiếp quen thuộc ("I am not sure", "Let me check", "Ask the manager").' : 'Đảm bảo đúng tỷ lệ ETS: 8 câu Wh-question, 4 câu Yes/No, 4 câu gián tiếp ("I have not checked yet", "Ask the manager", ...), 3 câu hỏi đuôi/phủ định/trần thuật. Kèm bẫy lặp từ và đồng âm.'} Trường options PHẢI là ["(A)","(B)","(C)"].`
       },
@@ -2269,14 +2269,47 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       };
     }
 
-    // Flattens either `groups` schema OR flat question array into normalized questions with shared groupId
+    // Flattens either `groups` schema, flat question array, OR wrapped multi-key JSON ({part1:[...], part2:[...]}, {data:[...]}, etc.)
+    function extractEntriesFromAiJson(node, depth = 0) {
+      if (!node || depth > 4) return [];
+      if (Array.isArray(node)) return node;
+      if (typeof node !== "object") return [];
+      // Direct question or group object
+      if (Array.isArray(node.questions)) return [node];
+      if (node.audioScript || node.question || Array.isArray(node.options)) return [node];
+
+      const knownArrayKeys = ["groups", "questions", "items", "data", "blocks", "parts", "exam", "test"];
+      for (const k of knownArrayKeys) {
+        if (Array.isArray(node[k]) && node[k].length) return node[k];
+      }
+      // Collect arrays across multi-part keys like { part1: [...], part2: [...] } or nested objects
+      const collected = [];
+      for (const [key, val] of Object.entries(node)) {
+        const partMatch = key.match(/part[_\s-]?([1-7])/i);
+        const inferredPart = partMatch ? Number(partMatch[1]) : null;
+        if (Array.isArray(val)) {
+          val.forEach((item) => {
+            if (item && typeof item === "object") {
+              collected.push(inferredPart && !item.part ? { ...item, part: inferredPart } : item);
+            }
+          });
+        } else if (val && typeof val === "object") {
+          const nested = extractEntriesFromAiJson(val, depth + 1);
+          nested.forEach((item) => {
+            if (item && typeof item === "object") {
+              collected.push(inferredPart && !item.part ? { ...item, part: inferredPart } : item);
+            }
+          });
+        }
+      }
+      return collected;
+    }
+
     function normalizeAiResponseToQuestions(parsed, startId = 1, blockTag = "b") {
       const out = [];
       let nextId = startId;
 
-      const list = Array.isArray(parsed)
-        ? parsed
-        : (Array.isArray(parsed?.groups) ? parsed.groups : (Array.isArray(parsed?.questions) ? parsed.questions : []));
+      const list = extractEntriesFromAiJson(parsed);
 
       list.forEach((entry, gIdx) => {
         if (entry && Array.isArray(entry.questions)) {
@@ -2497,10 +2530,19 @@ ${sceneCatalogSpec}
           const b1 = ROLLING_BLOCKS_200[0];
           const p1Keys = pickRandomSceneKeys(6);
           document.getElementById("lobbyLoadingTitle").textContent = "Đang sinh Block 1/11 (6 câu Part 1 Vision + 19 câu Part 2)...";
-          const parsed = await callAiModelForJson(b1.buildPrompt(difficulty, topic, p1Keys), { visionSceneKeys: p1Keys });
+          let parsed = await callAiModelForJson(b1.buildPrompt(difficulty, topic, p1Keys), { visionSceneKeys: p1Keys });
           if (session !== activeExam.sessionId) return;
 
-          const qList = normalizeAiResponseToQuestions(parsed, 1, "b1");
+          let qList = normalizeAiResponseToQuestions(parsed, 1, "b1");
+          if (!qList.length) {
+            document.getElementById("lobbyLoadingTitle").textContent = "AI trả sai cấu trúc Block 1 — đang tự động thử lại...";
+            parsed = await callAiModelForJson(b1.buildPrompt(difficulty, topic, p1Keys), { visionSceneKeys: null, retries: 1 });
+            if (session !== activeExam.sessionId) return;
+            qList = normalizeAiResponseToQuestions(parsed, 1, "b1");
+          }
+          if (!qList.length) {
+            throw new Error("AI trả về JSON không chứa câu hỏi hợp lệ cho Block 1. Hãy thử bấm tạo đề lại hoặc đổi model trong ⚙️ AI Proxy & Voice.");
+          }
           const slots = new Array(200).fill(null);
           for (let i = 0; i < b1.count; i++) {
             if (qList[i]) slots[i] = { ...qList[i], id: i + 1 };
