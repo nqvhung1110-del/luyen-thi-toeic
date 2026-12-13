@@ -211,7 +211,7 @@
             </div>
           </div>
           <p class="text-[11px] text-blue-300">
-            Mẹo: Đã tối ưu ngắt câu tự động (chống cắt tiếng Chrome) & nghỉ 0.7s giữa câu hỏi và (A)-(B)-(C) giống nhịp băng IIG.
+            Mẹo: Chuẩn nhịp băng IIG — tự đọc lời dẫn số câu, tách riêng chữ A / B / C / D có nhịp nghỉ rõ ràng và đọc 3 câu hỏi sau hội thoại Part 3–4.
           </p>
         </div>
       </div>
@@ -1609,7 +1609,12 @@
     }
 
     function previewTestVoice() {
-      speakDialogueScript("Man: Good morning! Are you ready for the IIG TOEIC computer-based test? Woman: Yes, both male and female voices are clear with realistic pauses.");
+      speakDialogueScript(
+        "Woman: When will the quarterly report be ready? Man: (A) By Friday afternoon. (B) In the main conference room. (C) Yes, I enjoyed the meeting.",
+        null,
+        null,
+        { part: 2, qId: 7 }
+      );
     }
 
     function speakPlainText(text, rate = 0.92) {
@@ -1624,10 +1629,28 @@
     let currentAudioSpeed = 0.95;
     let activeAudioRunId = 0;
     let activeAudioPauseTimer = null;
+    let isAudioPausedBetweenUtters = false;
+    let pendingResumeUtterFn = null;
+
+    function updateAudioStageLabel(stageText) {
+      const el = document.getElementById("audioStageLabel");
+      if (!el) return;
+      if (stageText) {
+        el.textContent = stageText;
+        el.classList.remove("hidden");
+      } else {
+        el.textContent = "";
+        el.classList.add("hidden");
+      }
+    }
 
     function stopAudioPlayback() {
       activeAudioRunId++;
       clearTimeout(activeAudioPauseTimer);
+      activeAudioPauseTimer = null;
+      isAudioPausedBetweenUtters = false;
+      pendingResumeUtterFn = null;
+      updateAudioStageLabel("");
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -1635,53 +1658,220 @@
 
     function togglePauseAudioPlayback() {
       if (!("speechSynthesis" in window)) return;
+      if (isAudioPausedBetweenUtters) {
+        isAudioPausedBetweenUtters = false;
+        const fn = pendingResumeUtterFn;
+        pendingResumeUtterFn = null;
+        if (typeof fn === "function") fn();
+        return;
+      }
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
       } else if (window.speechSynthesis.speaking) {
         window.speechSynthesis.pause();
+      } else if (activeAudioPauseTimer) {
+        clearTimeout(activeAudioPauseTimer);
+        activeAudioPauseTimer = null;
+        isAudioPausedBetweenUtters = true;
       }
     }
 
-    // Splits long scripts into short utterances + realistic IIG pauses between (A), (B), (C), (D)
-    function buildTtsQueue(scriptText) {
-      const rawTurns = String(scriptText || "")
+    function buildQuestionAudioMeta(q, groupQuestions = null) {
+      if (!q) return null;
+      const meta = {
+        part: Number(q.part) || 0,
+        qId: q.id,
+        hasGraphic: Boolean(q.visualGraphic),
+        followUpQuestions: []
+      };
+      if (Array.isArray(groupQuestions) && groupQuestions.length > 1) {
+        meta.firstId = groupQuestions[0].id;
+        meta.lastId = groupQuestions[groupQuestions.length - 1].id;
+        if (meta.part === 3 || meta.part === 4) {
+          meta.followUpQuestions = groupQuestions
+            .filter((item) => item && item.question)
+            .map((item) => ({ id: item.id, question: item.question }));
+        }
+      } else {
+        meta.firstId = q.id;
+        meta.lastId = q.id;
+      }
+      return meta;
+    }
+
+    // Authentic ETS / IIG TOEIC audio pacing:
+    // - Narrator intro ("Number X..." / "Questions X through Y refer to...")
+    // - Separate utterance for each option letter ("A", "B", "C", "D") with pause before & after
+    // - Natural speaker turn pauses for Part 3 dialogues + follow-up question readouts for Part 3-4
+    function buildTtsQueue(scriptText, audioMeta = null) {
+      const queue = [];
+      const rawScript = String(scriptText || "").trim();
+      const part = Number(audioMeta?.part) || 0;
+      const qId = audioMeta?.qId || 1;
+
+      const chunkSentences = (str) => {
+        const clean = String(str || "").trim();
+        if (!clean) return [];
+        if (clean.length <= 135) return [clean];
+        return (clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean])
+          .map((s) => s.trim())
+          .filter(Boolean);
+      };
+
+      // 1. Authentic ETS/IIG Narrator Intro
+      if (part === 1) {
+        const hasLookIntro = /^\s*(?:number\s+\d+|look\s+at\s+the\s+picture)/i.test(rawScript);
+        if (!hasLookIntro) {
+          queue.push({
+            text: `Number ${qId}.`,
+            role: "narrator",
+            isLabel: false,
+            stageLabel: `🎙️ Đang phát: Lời dẫn câu ${qId}...`,
+            pauseBeforeMs: 150
+          });
+          queue.push({
+            text: `Look at the picture marked number ${qId} in your test book.`,
+            role: "narrator",
+            isLabel: false,
+            stageLabel: `🎙️ Đang phát: Lời dẫn câu ${qId}...`,
+            pauseBeforeMs: 500
+          });
+        }
+      } else if (part === 2) {
+        const hasNumIntro = /^\s*number\s+\d+/i.test(rawScript);
+        if (!hasNumIntro) {
+          queue.push({
+            text: `Number ${qId}.`,
+            role: "narrator",
+            isLabel: false,
+            stageLabel: `🎙️ Đang phát: Câu ${qId}...`,
+            pauseBeforeMs: 150
+          });
+        }
+      } else if (part === 3 || part === 4) {
+        const hasRefIntro = /^\s*questions?\s+\d+/i.test(rawScript);
+        if (!hasRefIntro) {
+          const firstId = audioMeta?.firstId || qId;
+          const lastId = audioMeta?.lastId || qId;
+          const noun = part === 3 ? "conversation" : "talk";
+          const graphicSuffix = audioMeta?.hasGraphic ? " and chart" : "";
+          const introText = firstId !== lastId
+            ? `Questions ${firstId} through ${lastId} refer to the following ${noun}${graphicSuffix}.`
+            : `Question ${firstId} refers to the following ${noun}${graphicSuffix}.`;
+          queue.push({
+            text: introText,
+            role: "narrator",
+            isLabel: false,
+            stageLabel: `🎙️ Đang phát: Lời dẫn Part ${part} (Câu ${firstId}–${lastId})...`,
+            pauseBeforeMs: 150
+          });
+        }
+      }
+
+      // 2. Parse Speaker Turns (Man / Woman / Speaker A-C)
+      const rawTurns = rawScript
         .split(/(?=\b(?:Man|Woman|Man\s*1|Man\s*2|Woman\s*1|Woman\s*2|Speaker\s*[A-C])\s*:)/i)
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const turns = rawTurns.length ? rawTurns : [String(scriptText || "")];
-      const queue = [];
+      const turns = rawTurns.length ? rawTurns : [rawScript];
 
-      turns.forEach((turn) => {
+      turns.forEach((turn, tIdx) => {
         const isWoman = /^(?:Woman|Speaker\s*B)/i.test(turn);
         const isThird = /^(?:Man\s*2|Woman\s*2|Speaker\s*C)/i.test(turn);
-        const cleaned = turn.replace(/^(?:Man|Woman|Man\s*1|Man\s*2|Woman\s*1|Woman\s*2|Speaker\s*[A-C])\s*:\s*/i, "").trim();
+        const role = isThird ? "third" : (isWoman ? "woman" : "man");
+        const cleaned = turn
+          .replace(/^(?:Man|Woman|Man\s*1|Man\s*2|Woman\s*1|Woman\s*2|Speaker\s*[A-C])\s*:\s*/i, "")
+          .trim();
 
-        // Split on (A) (B) (C) (D) options so there's a clear IIG pause before each option
-        const optParts = cleaned.split(/(?=\([A-D]\))/g).map((p) => p.trim()).filter(Boolean);
-        optParts.forEach((part, pIdx) => {
-          const isOption = /^\([A-D]\)/.test(part);
-          // Also chunk long monologues by sentence to prevent Chrome 15s cutoff bug
-          const sentences = part.length > 140
-            ? part.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [part]
-            : [part];
+        // Split cleanly on (A), (B), (C), (D) as well as A), B) or start-of-segment A.
+        const optParts = cleaned
+          .split(/(?=(?:\([A-D]\)|(?:^|\s)[A-D]\)))/g)
+          .map((p) => p.trim())
+          .filter(Boolean);
 
-          sentences.forEach((sent, sIdx) => {
-            const spoken = sent.trim().replace(/^\(([A-D])\)/, "$1.");
-            if (!spoken) return;
+        optParts.forEach((partStr, pIdx) => {
+          const optMatch = partStr.match(/^(?:\(([A-D])\)|([A-D])\))\s*(.*)$/);
+          if (optMatch) {
+            const letter = optMatch[1] || optMatch[2];
+            const optionBody = (optMatch[3] || "").trim();
+
+            // Utterance 1: Clear isolated option letter ("A", "B", "C", "D")
             queue.push({
-              text: spoken,
-              isWoman,
-              isThird,
-              pauseBeforeMs: (isOption && sIdx === 0) ? 700 : (pIdx === 0 && sIdx === 0 ? 250 : 120)
+              text: letter,
+              role,
+              isLabel: true,
+              stageLabel: `🔊 Đang phát: Phương án (${letter})...`,
+              pauseBeforeMs: letter === "A" ? 1150 : 1200
             });
-          });
+
+            // Utterance 2+: Pause ~450ms after letter, then read option content
+            chunkSentences(optionBody).forEach((sent, sIdx) => {
+              queue.push({
+                text: sent,
+                role,
+                isLabel: false,
+                stageLabel: `🔊 Đang phát: Phương án (${letter})...`,
+                pauseBeforeMs: sIdx === 0 ? 450 : 150
+              });
+            });
+          } else {
+            // Title / Question / Conversation turn
+            const stageLabel = part === 1
+              ? `🎙️ Đang phát: Lời dẫn câu ${qId}...`
+              : (part === 2
+                ? `🔊 Đang phát: Câu hỏi ${qId}...`
+                : `🔊 Đang phát: ${part === 3 ? "Hội thoại" : "Bài nói"} Part ${part}...`);
+
+            chunkSentences(partStr).forEach((sent, sIdx) => {
+              let pauseMs = 180;
+              if (pIdx === 0 && sIdx === 0) {
+                if (tIdx === 0 && queue.length > 0) {
+                  pauseMs = part === 2 ? 850 : 1100;
+                } else if (tIdx > 0) {
+                  pauseMs = part === 2 ? 1050 : 450;
+                } else {
+                  pauseMs = 150;
+                }
+              }
+              queue.push({
+                text: sent,
+                role,
+                isLabel: false,
+                stageLabel,
+                pauseBeforeMs: pauseMs
+              });
+            });
+          }
         });
       });
+
+      // 3. Authentic IIG Part 3 & 4 Follow-up Question Readout after conversation/talk
+      if ((part === 3 || part === 4) && Array.isArray(audioMeta?.followUpQuestions) && audioMeta.followUpQuestions.length) {
+        audioMeta.followUpQuestions.forEach((fq, fqIdx) => {
+          const cleanQ = String(fq.question || "").replace(/^\s*\d+\.\s*/, "").trim();
+          if (!cleanQ) return;
+          queue.push({
+            text: `Number ${fq.id}.`,
+            role: "narrator",
+            isLabel: false,
+            stageLabel: `🎙️ Đang đọc câu hỏi ${fq.id}...`,
+            pauseBeforeMs: fqIdx === 0 ? 1300 : 2400
+          });
+          queue.push({
+            text: cleanQ,
+            role: "narrator",
+            isLabel: false,
+            stageLabel: `🎙️ Đang đọc câu hỏi ${fq.id}...`,
+            pauseBeforeMs: 420
+          });
+        });
+      }
+
       return queue;
     }
 
-    function speakDialogueScript(scriptText, onFinishedCallback = null, onProgressCallback = null) {
+    function speakDialogueScript(scriptText, onFinishedCallback = null, onProgressCallback = null, audioMeta = null) {
       if (!appState.voiceEnabled) {
         showToast("Voice đang tắt. Bật lại ở mục ⚙️ AI Proxy & Voice!", "🔇");
         return;
@@ -1697,17 +1887,19 @@
       const maleVoice = allVoices.find((v) => v.voiceURI === appState.maleVoiceURI) || allVoices.find((v) => v.lang?.startsWith("en"));
       const femaleVoice = allVoices.find((v) => v.voiceURI === appState.femaleVoiceURI) || maleVoice;
 
-      const queue = buildTtsQueue(scriptText);
+      const queue = buildTtsQueue(scriptText, audioMeta);
       let idx = 0;
 
       function speakNext() {
         if (myRun !== activeAudioRunId) return;
         if (idx >= queue.length) {
+          updateAudioStageLabel("✅ Đã phát xong băng Audio");
           if (typeof onProgressCallback === "function") onProgressCallback(100);
           if (typeof onFinishedCallback === "function") onFinishedCallback();
           return;
         }
         const seg = queue[idx++];
+        if (seg.stageLabel) updateAudioStageLabel(seg.stageLabel);
         if (typeof onProgressCallback === "function") {
           onProgressCallback(Math.round(((idx - 0.5) / queue.length) * 100));
         }
@@ -1716,16 +1908,34 @@
           if (myRun !== activeAudioRunId) return;
           const utter = new SpeechSynthesisUtterance(seg.text);
           utter.lang = "en-US";
-          utter.rate = currentAudioSpeed;
-          utter.voice = seg.isWoman ? femaleVoice : maleVoice;
-          utter.pitch = seg.isThird ? 0.85 : (seg.isWoman ? 1.08 : 0.94);
+          // Slightly slower & crisp for isolated option letters A, B, C, D so Chrome/Edge doesn't swallow "A"
+          utter.rate = seg.isLabel ? Math.max(0.76, currentAudioSpeed - 0.14) : currentAudioSpeed;
+          if (seg.role === "woman") {
+            utter.voice = femaleVoice;
+            utter.pitch = 1.06;
+          } else if (seg.role === "third") {
+            utter.voice = maleVoice;
+            utter.pitch = 0.86;
+          } else if (seg.role === "narrator") {
+            utter.voice = maleVoice;
+            utter.pitch = 0.98;
+          } else {
+            utter.voice = maleVoice;
+            utter.pitch = 0.94;
+          }
           utter.onend = () => speakNext();
           utter.onerror = () => speakNext();
           window.speechSynthesis.speak(utter);
         };
 
         if (seg.pauseBeforeMs > 0) {
-          activeAudioPauseTimer = setTimeout(runUtter, seg.pauseBeforeMs);
+          pendingResumeUtterFn = runUtter;
+          activeAudioPauseTimer = setTimeout(() => {
+            activeAudioPauseTimer = null;
+            if (isAudioPausedBetweenUtters) return;
+            pendingResumeUtterFn = null;
+            runUtter();
+          }, seg.pauseBeforeMs);
         } else {
           runUtter();
         }
@@ -3065,6 +3275,11 @@ ${sceneCatalogSpec}
       activeExam.playCounts[playKey] = played + 1;
       renderActiveQuestion();
 
+      const groupQuestions = (q.groupId && (q.part === 3 || q.part === 4))
+        ? activeExam.questions.filter((item) => item && item.groupId === q.groupId)
+        : [q];
+      const audioMeta = buildQuestionAudioMeta(q, groupQuestions);
+
       speakDialogueScript(
         q.audioScript,
         () => {
@@ -3084,7 +3299,8 @@ ${sceneCatalogSpec}
         (pct) => {
           const bar = document.getElementById("audioProgressFill");
           if (bar) bar.style.width = `${pct}%`;
-        }
+        },
+        audioMeta
       );
     }
 
@@ -3120,6 +3336,7 @@ ${sceneCatalogSpec}
               <button type="button" onclick="stopAudioPlayback()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl" title="Dừng hẳn">⏹</button>
             </div>
           </div>
+          <div id="audioStageLabel" class="hidden text-[11px] font-bold text-iig-royal dark:text-blue-300 bg-white/80 dark:bg-slate-900/70 border border-blue-200 dark:border-blue-800 px-2.5 py-1 rounded-lg"></div>
           <div id="strictAutoPlayNotice" class="hidden text-[11px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/70 px-2.5 py-1 rounded-lg"></div>
           <div class="w-full h-1.5 bg-blue-200 dark:bg-blue-900 rounded-full overflow-hidden">
             <div id="audioProgressFill" class="h-full bg-iig-royal transition-all duration-300" style="width: 0%"></div>
@@ -3775,7 +3992,9 @@ ${sceneCatalogSpec}
 
     function playReviewAudio(itemId) {
       const item = gradedReviewItems.find((x) => x.id === itemId);
-      if (item && item.audioScript) speakDialogueScript(item.audioScript);
+      if (item && item.audioScript) {
+        speakDialogueScript(item.audioScript, null, null, buildQuestionAudioMeta(item, [item]));
+      }
     }
 
     let reviewFilterMode = "all";
@@ -4047,7 +4266,9 @@ Hãy chỉ rõ:
 
     function playErrorAudio(origIdx) {
       const item = appState.errorLog[origIdx];
-      if (item && item.audioScript) speakDialogueScript(item.audioScript);
+      if (item && item.audioScript) {
+        speakDialogueScript(item.audioScript, null, null, buildQuestionAudioMeta(item, [item]));
+      }
     }
 
     function renderErrorNotebook() {
