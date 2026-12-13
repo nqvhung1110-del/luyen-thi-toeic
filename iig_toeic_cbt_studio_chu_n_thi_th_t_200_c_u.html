@@ -343,8 +343,8 @@
               </label>
               <select id="examDifficultySelect"
                 class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:border-iig-royal">
-                <option value="450-600" selected>🎯 Chắc cú 550+ ra trường (450–600đ)</option>
-                <option value="600-750">Chuẩn thi thật IIG / Study4 (600–750đ)</option>
+                <option value="450-600">Nền tảng dễ (450–600đ)</option>
+                <option value="600-750" selected>🎯 Chuẩn thi thật IIG / Study4 (600–750đ)</option>
                 <option value="750-900+">Khó nâng cao (750–900+đ)</option>
               </select>
             </div>
@@ -2026,18 +2026,18 @@
     // 6. AUTHENTIC ETS 11-BLOCK ROLLING ENGINE (GROUP-BASED SCHEMA + VISION P1)
     // =========================================================================
     function getDifficultyCalibrationGuide(diff, partHint = "all") {
+      const antiBiasRule = `- CHỐNG LỆCH ĐÁP ÁN & NHIỄU LỘ: Phân bổ correctLetter thật đều giữa A, B, C, D (~25% mỗi chữ cái; Part 2 đều A, B, C), KHÔNG BAO GIỜ đặt quá 2 câu liên tiếp cùng 1 chữ cái. Các phương án nhiễu PHẢI hợp lý trong cùng bối cảnh (CẤM bịa đồ vật lạc quẻ như máy bay/thuyền vào ảnh văn phòng, CẤM cho nhiễu vô lý kiểu selected/parked/cooked/folded).`;
       if (diff === "450-600") {
         const partSpecific = {
-          part12: `- Part 1: Câu mô tả ngắn 6–10 từ, động từ hành động/vị trí quen thuộc (sitting, holding, wearing, standing near, placed on, parked).
-- Part 2: 75–80% câu hỏi-đáp trực tiếp rõ ràng (Who→người, When→thời gian, Where→địa điểm, Yes/No rõ nghĩa), chỉ ~20% câu trả lời gián tiếp đơn giản dễ đoán ("I'm not sure", "Let me check", "Ask the manager"). Hạn chế bẫy vòng vo khó hiểu.`,
-          part34: `- Part 3 & 4: Hội thoại/bài nói ngắn gọn, tự nhiên (Part 3 khoảng 6–8 lượt ngắn; Part 4 khoảng 70–100 từ), dùng từ vựng văn phòng/đời sống phổ thông B1. Đáp án đúng bám sát ý chính hoặc paraphrase nhẹ bằng từ đồng nghĩa quen thuộc, tối đa 1 câu hàm ý dễ hiểu.`,
-          part5: `- Part 5: Câu ngắn gọn 10–15 từ giống đề thật ETS/Study4. 10 câu đầu (hoặc 40% câu đầu) dễ, rõ cấu trúc (đại từ he/him/his/himself, giới từ to/at/in/on/with/for, từ loại cơ bản -tion/-ly/-ive/-ed, thì đơn giản, từ vựng đời thường như automatic, recent, region, carry, selected, risky). Chỉ tăng nhẹ độ khó B2 ở 5–6 câu cuối.`,
-          part67: `- Part 6 & 7: Văn bản ngắn-vừa dễ theo dõi (Part 6: 90–130 từ; Part 7 đoạn đơn: 90–150 từ; Double/Triple: mỗi văn bản 80–120 từ). Thông tin ngày giờ, giá tiền, địa điểm, mục đích rõ ràng; ưu tiên câu hỏi tìm thông tin trực tiếp (Detail/Purpose) để luyện tốc độ ăn điểm chắc 550+.`
+          part12: `- Part 1: Câu mô tả 6–10 từ cùng bối cảnh ảnh (sai hành động/vị trí, KHÔNG bịa đồ vật lạc quẻ).
+- Part 2: 75% câu hỏi-đáp trực tiếp rõ ràng (Who/When/Where/Yes-No), ~25% câu trả lời gián tiếp quen thuộc ("I am not sure", "Let me check", "Ask the manager").`,
+          part34: `- Part 3 & 4: Hội thoại/bài nói ngắn gọn tự nhiên (P3: 6–8 lượt; P4: 75–100 từ), từ vựng B1 phổ thông, paraphrase nhẹ.`,
+          part5: `- Part 5: Câu 10–15 từ chuẩn ETS. 60% dễ (đại từ, giới từ, từ loại cơ bản, thì đơn), 30% trung bình B1–B2, 10% hơi nâng cao ở cuối. 4 phương án từ vựng phải cùng trường nghĩa văn phòng/đời sống hợp lý.`,
+          part67: `- Part 6 & 7: Văn bản 95–150 từ, thông tin rõ ràng, ưu tiên câu Detail/Purpose + 1–2 câu liên kết chéo trực quan.`
         };
-        return `HIỆU CHỈNH ĐỘ KHÓ MỤC TIÊU 550+ RA TRƯỜNG (450–600 điểm — BẮT BUỘC TUÂN THỦ):
-- Phân bố độ khó: 60% câu cơ bản A2–B1 (ăn điểm chắc), 30% câu trung bình B1–B2 chuẩn ETS, tối đa 10% câu hơi khó B2 ở cuối Part.
-- Từ vựng: CHỈ dùng từ vựng văn phòng & đời sống phổ thông chuẩn TOEIC 500–600 (schedule, meeting, customer, invoice, delivery, available, confirm, recent, automatic, region, select, receive, policy, discount, reservation, employee, department, repair, ticket...).
-- CẤM TUYỆT ĐỐI nhồi từ học thuật C1/C2 hiếm gặp (KHÔNG dùng: scrutinize, recalibrate, municipal zoning, reconciliation, perishable, compulsory, consecutive, circumvent, ubiquitous, dilapidated, ameliorate...).
+        return `HIỆU CHỈNH ĐỘ KHÓ NỀN TẢNG DỄ (450–600 điểm):
+- 60% cơ bản (A2–B1) + 30% trung bình (B1–B2) + 10% hơi khó (B2). CẤM từ học thuật C1 hiếm gặp (scrutinize, recalibrate, municipal zoning, reconciliation, perishable, compulsory, consecutive).
+${antiBiasRule}
 ${partSpecific[partHint] || `${partSpecific.part12}
 ${partSpecific.part5}
 ${partSpecific.part67}`}`;
@@ -2045,11 +2045,26 @@ ${partSpecific.part67}`}`;
       if (diff === "750-900+") {
         return `HIỆU CHỈNH ĐỘ KHÓ NÂNG CAO (750–900+ điểm):
 - Phân bố độ khó: 20% trung bình (B2), 50% nâng cao (B2+/C1), 30% bẫy sâu (C1, paraphrase tinh vi, câu hỏi hàm ý/suy luận chéo 2–3 văn bản, bẫy đồng âm và câu trả lời gián tiếp tỷ lệ cao ở Part 2).
-- Part 5 giữ câu 13–18 từ chuẩn ETS, tăng tỷ trọng câu từ vựng thương mại phân biệt sắc thái nghĩa, rút gọn mệnh đề, đảo ngữ/liên từ nâng cao.`;
+- Part 5 giữ câu 13–18 từ chuẩn ETS, tăng tỷ trọng câu từ vựng thương mại phân biệt sắc thái nghĩa, rút gọn mệnh đề, đảo ngữ/liên từ nâng cao.
+${antiBiasRule}`;
       }
-      return `HIỆU CHỈNH ĐỘ KHÓ CHUẨN THI THẬT ETS / STUDY4 (600–750 điểm — BẮT BUỘC TUÂN THỦ):
-- Phân bố độ khó giống đề ETS thật: 40% câu dễ (B1 đời sống/văn phòng), 40% câu trung bình (B2), chỉ 20% câu khó (B2+/C1) tập trung ở nửa sau của mỗi Part.
-- KHÔNG viết tất cả câu ở mức học thuật C1 nặng nề; giữ câu Part 5 gọn 11–16 từ giống Study4/ETS thật (10 câu đầu 101–110 dễ-vừa với từ vựng thông dụng; từ câu 121–130 mới tăng bẫy rút gọn mệnh đề và từ vựng thương mại B2/C1).`;
+      const etsStandard = {
+        part12: `- Part 1: Cả 4 câu (A)-(D) PHẢI dùng đồ vật/người thuộc CÙNG bối cảnh ảnh thật, bẫy bằng sai hành động, sai vị trí hoặc bị động trạng thái (is being + V3 vs is + V3) đúng chuẩn IIG.
+- Part 2: Đúng tỷ lệ đề thi thật IIG: ~60–65% hỏi-đáp trực tiếp (Wh/Yes-No/Or) + ~35–40% câu trả lời gián tiếp, câu hỏi phủ định/đuôi/trần thuật và bẫy đồng âm/lặp từ.`,
+        part34: `- Part 3 & 4: Độ dài chuẩn thi thật (P3: 7–10 lượt; P4: 85–115 từ), từ vựng công sở/dịch vụ B1–B2 tự nhiên. Đáp án đúng dùng Paraphrase chuẩn ETS (đổi từ đồng nghĩa, đôi khi có chi tiết đổi ý/xác nhận lại).`,
+        part5: `- Part 5 (ĐÚNG ĐƯỜNG CONG STUDY4 / ETS THẬT, câu dài 11–16 từ):
+  + 12 câu đầu (101–112 — Dễ, ăn điểm chắc): Đại từ (he/him/his/himself), giới từ phổ thông (to/in/on/at/with/for), từ loại rõ (-tion/-ly/-ive/-ed), thì cơ bản, từ vựng quen (recent, automatic, region, carry, selected).
+  + 10 câu giữa (113–122 — Trung bình chuẩn 600): Giới từ vs Liên từ (although/despite/until/unless), bị động, hiện tại hoàn thành, từ vựng văn phòng B1–B2 có 4 lựa chọn CÙNG trường nghĩa hợp lý (như solve/carry/impress/occupy hoặc attempt/industry/value/faculty).
+  + 8 câu cuối (123–130 — Khá/Khó chuẩn 700+): Rút gọn mệnh đề quan hệ (remitted/remitting), cụm liên từ/giới từ (In advance of / On behalf of / As long as), từ vựng B2+ (substantially, deteriorating, expressly, presentable).`,
+        part67: `- Part 6 & 7: Độ dài sát thi thật IIG (Part 6: 110–150 từ; Part 7 đoạn đơn: 120–185 từ; Double/Triple: mỗi văn bản 100–150 từ). Giữ chắc câu liên kết chéo thông tin (giảm giá, lịch trình, đổi phòng, hóa đơn) và paraphrase chuẩn ETS.`
+      };
+      return `HIỆU CHỈNH ĐỘ KHÓ CHUẨN THI THẬT IIG / STUDY4 (600–750 điểm — BẮT BUỘC TUÂN THỦ):
+- Phân bố độ khó y hệt đề thi thật ETS/IIG: 40% câu dễ (B1 đời sống/văn phòng ăn điểm chắc) + 40% câu trung bình (B2 văn phòng) + 20% câu khó vừa (B2+/C1 nhẹ ở cuối mỗi Part).
+- GIỮ CÂN BẰNG TUYỆT ĐỐI: KHÔNG dễ lố bằng nhiễu ngô nghê, và CẤM đẩy toàn bộ đề thành từ học thuật C1 nặng nề (KHÔNG lạm dụng: scrutinize, recalibrate, municipal zoning, reconciliation, perishable, compulsory, consecutive, circumvent, ubiquitous, dilapidated).
+${antiBiasRule}
+${etsStandard[partHint] || `${etsStandard.part12}
+${etsStandard.part5}
+${etsStandard.part67}`}`;
     }
 
     const ROLLING_BLOCKS_200 = [
@@ -2162,7 +2177,7 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       sessionId: 0,
       title: "",
       mode: "full_200",
-      difficulty: "450-600",
+      difficulty: "600-750",
       topic: "Ngẫu nhiên chuẩn ETS IIG (Đa lĩnh vực)",
       strictMode: false,
       isFull200: false,
@@ -2370,7 +2385,7 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       const schemaInstruction = `
 QUY TẮC JSON BẮT BUỘC (ETS IIG STANDARD):
 1. Chỉ trả về DUY NHẤT JSON hợp lệ (Array hoặc Object chứa "groups"), KHÔNG bọc markdown, KHÔNG thêm lời dẫn.
-2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."} TUYỆT ĐỐI tuân thủ đúng mức độ khó và giới hạn từ vựng đã ghi ở đầu prompt (KHÔNG tự ý đẩy đề 450–600 hay 600–750 lên mức học thuật C1).
+2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."} TUYỆT ĐỐI tuân thủ đúng đường cong độ khó đã ghi ở đầu prompt, KHÔNG tạo nhiễu lạc quẻ/vô lý, KHÔNG lạm dụng từ C1 học thuật, và phân bổ đáp án đúng đều giữa A/B/C/D (không quá 2 câu liên tiếp cùng đáp án).
 3. Với Part 1, CHỈ dùng sceneKey trong danh sách sau và viết 1 câu đúng khớp 100% cảnh thật + 3 câu nhiễu ETS:
 ${sceneCatalogSpec}
 4. CẤU TRÚC CHUẨN:
@@ -3128,7 +3143,7 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
     // =========================================================================
     // 8. ACTIVE CBT EXAM WORKSPACE (TRUE IIG GROUPED SPLIT-SCREEN)
     // =========================================================================
-    function launchExamWorkspace({ title, mode, difficulty = "450-600", topic = "", strictMode, isFull200, blitzMode = false, questions, seconds, secondsTotal = null }) {
+    function launchExamWorkspace({ title, mode, difficulty = "600-750", topic = "", strictMode, isFull200, blitzMode = false, questions, seconds, secondsTotal = null }) {
       activeExam.title = title;
       activeExam.mode = mode;
       activeExam.difficulty = difficulty;
