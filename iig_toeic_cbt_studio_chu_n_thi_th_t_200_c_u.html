@@ -62,30 +62,6 @@
       border-radius: 3px;
       font-weight: 600;
     }
-    .toeic-kw {
-      background-color: rgba(245, 158, 11, 0.24);
-      border-bottom: 2px solid #f59e0b;
-      padding: 1px 5px;
-      border-radius: 5px;
-      font-weight: 800;
-    }
-    .dark .toeic-kw {
-      background-color: rgba(251, 191, 36, 0.24);
-      color: #fde68a;
-      border-bottom-color: #fbbf24;
-    }
-    .toeic-kw-passage {
-      background-color: rgba(16, 185, 129, 0.22);
-      border-bottom: 2px solid #10b981;
-      padding: 0 4px;
-      border-radius: 4px;
-      font-weight: 700;
-    }
-    .dark .toeic-kw-passage {
-      background-color: rgba(52, 211, 153, 0.22);
-      color: #a7f3d0;
-      border-bottom-color: #34d399;
-    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -235,7 +211,7 @@
             </div>
           </div>
           <p class="text-[11px] text-blue-300">
-            Mẹo: Chuẩn nhịp băng IIG — tự đọc lời dẫn số câu, tách riêng chữ A / B / C / D có nhịp nghỉ rõ ràng và đọc 3 câu hỏi sau hội thoại Part 3–4.
+            Mẹo: Đã tối ưu ngắt câu tự động (chống cắt tiếng Chrome) & nghỉ 0.7s giữa câu hỏi và (A)-(B)-(C) giống nhịp băng IIG.
           </p>
         </div>
       </div>
@@ -343,9 +319,9 @@
               </label>
               <select id="examDifficultySelect"
                 class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:border-iig-royal">
-                <option value="450-600">Nền tảng dễ (450–600đ)</option>
-                <option value="600-750" selected>🎯 Chuẩn thi thật IIG / Study4 (600–750đ)</option>
-                <option value="750-900+">Khó nâng cao (750–900+đ)</option>
+                <option value="450-600">Tiêu chuẩn (450 – 600 điểm)</option>
+                <option value="600-750" selected>Chuẩn thi thật IIG (600 – 750 điểm)</option>
+                <option value="750-900+">Khó nâng cao (750 – 900+ điểm)</option>
               </select>
             </div>
 
@@ -388,10 +364,10 @@
           <div id="lobbyLoadingBox" class="hidden bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-2xl p-6 text-center space-y-2.5">
             <div class="inline-block w-9 h-9 border-4 border-iig-royal border-t-transparent rounded-full animate-spin"></div>
             <div id="lobbyLoadingTitle" class="font-extrabold text-sm sm:text-base text-iig-navy dark:text-blue-200">
-              Đang kết nối AI sinh Block 1/11 (Part 1 Vision + Part 2)...
+              Đang kết nối AI sinh Block 1/12 (Part 1 Vision + Part 2)...
             </div>
             <p class="text-xs text-slate-600 dark:text-slate-400">
-              Vào phòng thi ngay sau khi Block 1 hoàn tất — 10 Block còn lại sẽ nạp cuốn chiếu an toàn kèm tự động retry.
+              Vào phòng thi ngay sau khi Block 1 hoàn tất — 11 Block còn lại sẽ nạp cuốn chiếu gọn nhẹ, timeout 240s cho Thinking model.
             </p>
           </div>
 
@@ -522,16 +498,6 @@
             <div id="questionPaceBadge" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-emerald-300">
               <span>⏱ Câu này: 00:00</span>
             </div>
-            <button type="button" onclick="exportExamToJsonFile()"
-              title="Xuất bộ đề hiện tại kèm tiến độ đang làm ra file .JSON"
-              class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition">
-              📥 Xuất .JSON
-            </button>
-            <label title="Nhập bộ đề .JSON khác ngay trong phòng thi"
-              class="cursor-pointer bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-2.5 py-2 rounded-xl transition">
-              📤 Nhập .JSON
-              <input type="file" id="roomJsonFileInput" accept=".json,application/json" onchange="importExamFromJsonFile(event)" class="hidden" />
-            </label>
             <button type="button" onclick="saveDraftAndExit()"
               class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
               💾 Lưu nháp & Thoát
@@ -576,13 +542,7 @@
                 <span id="roomQuestionPartTag" class="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-iig-navy dark:text-blue-300">Part 1</span>
                 <span id="roomGroupBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Nhóm 3 câu</span>
               </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" onclick="toggleQuickHintMode()" id="btnQuickHint"
-                  title="Bật/tắt Bí quyết giải nhanh & chỉ thẳng từ khóa mấu chốt (Phím tắt: H)"
-                  class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition">
-                  <span>💡</span>
-                  <span id="btnQuickHintText">Bí quyết</span>
-                </button>
+              <div class="flex items-center gap-1.5">
                 <button type="button" onclick="regenerateCurrentGroupOrQuestion()" id="btnRegenerateCurrent"
                   title="Dùng AI tạo lại riêng câu/nhóm này nếu thấy nội dung chưa chuẩn"
                   class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-iig-royal hover:text-iig-royal transition">
@@ -658,10 +618,6 @@
                 <div class="text-xs text-slate-500">Số câu đúng</div>
                 <div id="resultRawCount" class="text-2xl font-extrabold text-emerald-600">0/0</div>
               </div>
-              <button type="button" onclick="exportExamToJsonFile()"
-                class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 transition">
-                📥 Xuất Đề (.JSON)
-              </button>
               <button type="button" onclick="retakeCurrentExam()"
                 class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs sm:text-sm px-4 py-3.5 rounded-xl border border-slate-300 dark:border-slate-700 transition">
                 ↻ Làm lại đề này
@@ -806,16 +762,6 @@
               ✓ Đánh dấu Đã thuộc
             </button>
             <button type="button" onclick="stepFlashcard(1)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">Tiếp →</button>
-          </div>
-          <div id="customVocabActionsRow" class="hidden flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
-            <button type="button" onclick="enrichCurrentFlashcardWithAi()" id="btnEnrichVocabAi"
-              class="flex-1 py-2 px-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-800 dark:text-amber-300 font-extrabold transition">
-              ✨ AI điền nghĩa & cụm nhớ nhanh
-            </button>
-            <button type="button" onclick="deleteCurrentCustomFlashcard()"
-              class="py-2 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-bold transition">
-              🗑️ Xóa thẻ
-            </button>
           </div>
         </div>
 
@@ -1663,12 +1609,7 @@
     }
 
     function previewTestVoice() {
-      speakDialogueScript(
-        "Woman: When will the quarterly report be ready? Man: (A) By Friday afternoon. (B) In the main conference room. (C) Yes, I enjoyed the meeting.",
-        null,
-        null,
-        { part: 2, qId: 7 }
-      );
+      speakDialogueScript("Man: Good morning! Are you ready for the IIG TOEIC computer-based test? Woman: Yes, both male and female voices are clear with realistic pauses.");
     }
 
     function speakPlainText(text, rate = 0.92) {
@@ -1683,28 +1624,10 @@
     let currentAudioSpeed = 0.95;
     let activeAudioRunId = 0;
     let activeAudioPauseTimer = null;
-    let isAudioPausedBetweenUtters = false;
-    let pendingResumeUtterFn = null;
-
-    function updateAudioStageLabel(stageText) {
-      const el = document.getElementById("audioStageLabel");
-      if (!el) return;
-      if (stageText) {
-        el.textContent = stageText;
-        el.classList.remove("hidden");
-      } else {
-        el.textContent = "";
-        el.classList.add("hidden");
-      }
-    }
 
     function stopAudioPlayback() {
       activeAudioRunId++;
       clearTimeout(activeAudioPauseTimer);
-      activeAudioPauseTimer = null;
-      isAudioPausedBetweenUtters = false;
-      pendingResumeUtterFn = null;
-      updateAudioStageLabel("");
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -1712,220 +1635,53 @@
 
     function togglePauseAudioPlayback() {
       if (!("speechSynthesis" in window)) return;
-      if (isAudioPausedBetweenUtters) {
-        isAudioPausedBetweenUtters = false;
-        const fn = pendingResumeUtterFn;
-        pendingResumeUtterFn = null;
-        if (typeof fn === "function") fn();
-        return;
-      }
       if (window.speechSynthesis.paused) {
         window.speechSynthesis.resume();
       } else if (window.speechSynthesis.speaking) {
         window.speechSynthesis.pause();
-      } else if (activeAudioPauseTimer) {
-        clearTimeout(activeAudioPauseTimer);
-        activeAudioPauseTimer = null;
-        isAudioPausedBetweenUtters = true;
       }
     }
 
-    function buildQuestionAudioMeta(q, groupQuestions = null) {
-      if (!q) return null;
-      const meta = {
-        part: Number(q.part) || 0,
-        qId: q.id,
-        hasGraphic: Boolean(q.visualGraphic),
-        followUpQuestions: []
-      };
-      if (Array.isArray(groupQuestions) && groupQuestions.length > 1) {
-        meta.firstId = groupQuestions[0].id;
-        meta.lastId = groupQuestions[groupQuestions.length - 1].id;
-        if (meta.part === 3 || meta.part === 4) {
-          meta.followUpQuestions = groupQuestions
-            .filter((item) => item && item.question)
-            .map((item) => ({ id: item.id, question: item.question }));
-        }
-      } else {
-        meta.firstId = q.id;
-        meta.lastId = q.id;
-      }
-      return meta;
-    }
-
-    // Authentic ETS / IIG TOEIC audio pacing:
-    // - Narrator intro ("Number X..." / "Questions X through Y refer to...")
-    // - Separate utterance for each option letter ("A", "B", "C", "D") with pause before & after
-    // - Natural speaker turn pauses for Part 3 dialogues + follow-up question readouts for Part 3-4
-    function buildTtsQueue(scriptText, audioMeta = null) {
-      const queue = [];
-      const rawScript = String(scriptText || "").trim();
-      const part = Number(audioMeta?.part) || 0;
-      const qId = audioMeta?.qId || 1;
-
-      const chunkSentences = (str) => {
-        const clean = String(str || "").trim();
-        if (!clean) return [];
-        if (clean.length <= 135) return [clean];
-        return (clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean])
-          .map((s) => s.trim())
-          .filter(Boolean);
-      };
-
-      // 1. Authentic ETS/IIG Narrator Intro
-      if (part === 1) {
-        const hasLookIntro = /^\s*(?:number\s+\d+|look\s+at\s+the\s+picture)/i.test(rawScript);
-        if (!hasLookIntro) {
-          queue.push({
-            text: `Number ${qId}.`,
-            role: "narrator",
-            isLabel: false,
-            stageLabel: `🎙️ Đang phát: Lời dẫn câu ${qId}...`,
-            pauseBeforeMs: 150
-          });
-          queue.push({
-            text: `Look at the picture marked number ${qId} in your test book.`,
-            role: "narrator",
-            isLabel: false,
-            stageLabel: `🎙️ Đang phát: Lời dẫn câu ${qId}...`,
-            pauseBeforeMs: 500
-          });
-        }
-      } else if (part === 2) {
-        const hasNumIntro = /^\s*number\s+\d+/i.test(rawScript);
-        if (!hasNumIntro) {
-          queue.push({
-            text: `Number ${qId}.`,
-            role: "narrator",
-            isLabel: false,
-            stageLabel: `🎙️ Đang phát: Câu ${qId}...`,
-            pauseBeforeMs: 150
-          });
-        }
-      } else if (part === 3 || part === 4) {
-        const hasRefIntro = /^\s*questions?\s+\d+/i.test(rawScript);
-        if (!hasRefIntro) {
-          const firstId = audioMeta?.firstId || qId;
-          const lastId = audioMeta?.lastId || qId;
-          const noun = part === 3 ? "conversation" : "talk";
-          const graphicSuffix = audioMeta?.hasGraphic ? " and chart" : "";
-          const introText = firstId !== lastId
-            ? `Questions ${firstId} through ${lastId} refer to the following ${noun}${graphicSuffix}.`
-            : `Question ${firstId} refers to the following ${noun}${graphicSuffix}.`;
-          queue.push({
-            text: introText,
-            role: "narrator",
-            isLabel: false,
-            stageLabel: `🎙️ Đang phát: Lời dẫn Part ${part} (Câu ${firstId}–${lastId})...`,
-            pauseBeforeMs: 150
-          });
-        }
-      }
-
-      // 2. Parse Speaker Turns (Man / Woman / Speaker A-C)
-      const rawTurns = rawScript
+    // Splits long scripts into short utterances + realistic IIG pauses between (A), (B), (C), (D)
+    function buildTtsQueue(scriptText) {
+      const rawTurns = String(scriptText || "")
         .split(/(?=\b(?:Man|Woman|Man\s*1|Man\s*2|Woman\s*1|Woman\s*2|Speaker\s*[A-C])\s*:)/i)
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const turns = rawTurns.length ? rawTurns : [rawScript];
+      const turns = rawTurns.length ? rawTurns : [String(scriptText || "")];
+      const queue = [];
 
-      turns.forEach((turn, tIdx) => {
+      turns.forEach((turn) => {
         const isWoman = /^(?:Woman|Speaker\s*B)/i.test(turn);
         const isThird = /^(?:Man\s*2|Woman\s*2|Speaker\s*C)/i.test(turn);
-        const role = isThird ? "third" : (isWoman ? "woman" : "man");
-        const cleaned = turn
-          .replace(/^(?:Man|Woman|Man\s*1|Man\s*2|Woman\s*1|Woman\s*2|Speaker\s*[A-C])\s*:\s*/i, "")
-          .trim();
+        const cleaned = turn.replace(/^(?:Man|Woman|Man\s*1|Man\s*2|Woman\s*1|Woman\s*2|Speaker\s*[A-C])\s*:\s*/i, "").trim();
 
-        // Split cleanly on (A), (B), (C), (D) as well as A), B) or start-of-segment A.
-        const optParts = cleaned
-          .split(/(?=(?:\([A-D]\)|(?:^|\s)[A-D]\)))/g)
-          .map((p) => p.trim())
-          .filter(Boolean);
+        // Split on (A) (B) (C) (D) options so there's a clear IIG pause before each option
+        const optParts = cleaned.split(/(?=\([A-D]\))/g).map((p) => p.trim()).filter(Boolean);
+        optParts.forEach((part, pIdx) => {
+          const isOption = /^\([A-D]\)/.test(part);
+          // Also chunk long monologues by sentence to prevent Chrome 15s cutoff bug
+          const sentences = part.length > 140
+            ? part.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [part]
+            : [part];
 
-        optParts.forEach((partStr, pIdx) => {
-          const optMatch = partStr.match(/^(?:\(([A-D])\)|([A-D])\))\s*(.*)$/);
-          if (optMatch) {
-            const letter = optMatch[1] || optMatch[2];
-            const optionBody = (optMatch[3] || "").trim();
-
-            // Utterance 1: Clear isolated option letter ("A", "B", "C", "D")
+          sentences.forEach((sent, sIdx) => {
+            const spoken = sent.trim().replace(/^\(([A-D])\)/, "$1.");
+            if (!spoken) return;
             queue.push({
-              text: letter,
-              role,
-              isLabel: true,
-              stageLabel: `🔊 Đang phát: Phương án (${letter})...`,
-              pauseBeforeMs: letter === "A" ? 1150 : 1200
+              text: spoken,
+              isWoman,
+              isThird,
+              pauseBeforeMs: (isOption && sIdx === 0) ? 700 : (pIdx === 0 && sIdx === 0 ? 250 : 120)
             });
-
-            // Utterance 2+: Pause ~450ms after letter, then read option content
-            chunkSentences(optionBody).forEach((sent, sIdx) => {
-              queue.push({
-                text: sent,
-                role,
-                isLabel: false,
-                stageLabel: `🔊 Đang phát: Phương án (${letter})...`,
-                pauseBeforeMs: sIdx === 0 ? 450 : 150
-              });
-            });
-          } else {
-            // Title / Question / Conversation turn
-            const stageLabel = part === 1
-              ? `🎙️ Đang phát: Lời dẫn câu ${qId}...`
-              : (part === 2
-                ? `🔊 Đang phát: Câu hỏi ${qId}...`
-                : `🔊 Đang phát: ${part === 3 ? "Hội thoại" : "Bài nói"} Part ${part}...`);
-
-            chunkSentences(partStr).forEach((sent, sIdx) => {
-              let pauseMs = 180;
-              if (pIdx === 0 && sIdx === 0) {
-                if (tIdx === 0 && queue.length > 0) {
-                  pauseMs = part === 2 ? 850 : 1100;
-                } else if (tIdx > 0) {
-                  pauseMs = part === 2 ? 1050 : 450;
-                } else {
-                  pauseMs = 150;
-                }
-              }
-              queue.push({
-                text: sent,
-                role,
-                isLabel: false,
-                stageLabel,
-                pauseBeforeMs: pauseMs
-              });
-            });
-          }
+          });
         });
       });
-
-      // 3. Authentic IIG Part 3 & 4 Follow-up Question Readout after conversation/talk
-      if ((part === 3 || part === 4) && Array.isArray(audioMeta?.followUpQuestions) && audioMeta.followUpQuestions.length) {
-        audioMeta.followUpQuestions.forEach((fq, fqIdx) => {
-          const cleanQ = String(fq.question || "").replace(/^\s*\d+\.\s*/, "").trim();
-          if (!cleanQ) return;
-          queue.push({
-            text: `Number ${fq.id}.`,
-            role: "narrator",
-            isLabel: false,
-            stageLabel: `🎙️ Đang đọc câu hỏi ${fq.id}...`,
-            pauseBeforeMs: fqIdx === 0 ? 1300 : 2400
-          });
-          queue.push({
-            text: cleanQ,
-            role: "narrator",
-            isLabel: false,
-            stageLabel: `🎙️ Đang đọc câu hỏi ${fq.id}...`,
-            pauseBeforeMs: 420
-          });
-        });
-      }
-
       return queue;
     }
 
-    function speakDialogueScript(scriptText, onFinishedCallback = null, onProgressCallback = null, audioMeta = null) {
+    function speakDialogueScript(scriptText, onFinishedCallback = null, onProgressCallback = null) {
       if (!appState.voiceEnabled) {
         showToast("Voice đang tắt. Bật lại ở mục ⚙️ AI Proxy & Voice!", "🔇");
         return;
@@ -1941,19 +1697,17 @@
       const maleVoice = allVoices.find((v) => v.voiceURI === appState.maleVoiceURI) || allVoices.find((v) => v.lang?.startsWith("en"));
       const femaleVoice = allVoices.find((v) => v.voiceURI === appState.femaleVoiceURI) || maleVoice;
 
-      const queue = buildTtsQueue(scriptText, audioMeta);
+      const queue = buildTtsQueue(scriptText);
       let idx = 0;
 
       function speakNext() {
         if (myRun !== activeAudioRunId) return;
         if (idx >= queue.length) {
-          updateAudioStageLabel("✅ Đã phát xong băng Audio");
           if (typeof onProgressCallback === "function") onProgressCallback(100);
           if (typeof onFinishedCallback === "function") onFinishedCallback();
           return;
         }
         const seg = queue[idx++];
-        if (seg.stageLabel) updateAudioStageLabel(seg.stageLabel);
         if (typeof onProgressCallback === "function") {
           onProgressCallback(Math.round(((idx - 0.5) / queue.length) * 100));
         }
@@ -1962,34 +1716,16 @@
           if (myRun !== activeAudioRunId) return;
           const utter = new SpeechSynthesisUtterance(seg.text);
           utter.lang = "en-US";
-          // Slightly slower & crisp for isolated option letters A, B, C, D so Chrome/Edge doesn't swallow "A"
-          utter.rate = seg.isLabel ? Math.max(0.76, currentAudioSpeed - 0.14) : currentAudioSpeed;
-          if (seg.role === "woman") {
-            utter.voice = femaleVoice;
-            utter.pitch = 1.06;
-          } else if (seg.role === "third") {
-            utter.voice = maleVoice;
-            utter.pitch = 0.86;
-          } else if (seg.role === "narrator") {
-            utter.voice = maleVoice;
-            utter.pitch = 0.98;
-          } else {
-            utter.voice = maleVoice;
-            utter.pitch = 0.94;
-          }
+          utter.rate = currentAudioSpeed;
+          utter.voice = seg.isWoman ? femaleVoice : maleVoice;
+          utter.pitch = seg.isThird ? 0.85 : (seg.isWoman ? 1.08 : 0.94);
           utter.onend = () => speakNext();
           utter.onerror = () => speakNext();
           window.speechSynthesis.speak(utter);
         };
 
         if (seg.pauseBeforeMs > 0) {
-          pendingResumeUtterFn = runUtter;
-          activeAudioPauseTimer = setTimeout(() => {
-            activeAudioPauseTimer = null;
-            if (isAudioPausedBetweenUtters) return;
-            pendingResumeUtterFn = null;
-            runUtter();
-          }, seg.pauseBeforeMs);
+          activeAudioPauseTimer = setTimeout(runUtter, seg.pauseBeforeMs);
         } else {
           runUtter();
         }
@@ -2025,151 +1761,105 @@
     // =========================================================================
     // 6. AUTHENTIC ETS 11-BLOCK ROLLING ENGINE (GROUP-BASED SCHEMA + VISION P1)
     // =========================================================================
-    function getDifficultyCalibrationGuide(diff, partHint = "all") {
-      const antiBiasRule = `- CHỐNG LỆCH ĐÁP ÁN & NHIỄU LỘ: Phân bổ correctLetter thật đều giữa A, B, C, D (~25% mỗi chữ cái; Part 2 đều A, B, C), KHÔNG BAO GIỜ đặt quá 2 câu liên tiếp cùng 1 chữ cái. Các phương án nhiễu PHẢI hợp lý trong cùng bối cảnh (CẤM bịa đồ vật lạc quẻ như máy bay/thuyền vào ảnh văn phòng, CẤM cho nhiễu vô lý kiểu selected/parked/cooked/folded).`;
-      if (diff === "450-600") {
-        const partSpecific = {
-          part12: `- Part 1: Câu mô tả 6–10 từ cùng bối cảnh ảnh (sai hành động/vị trí, KHÔNG bịa đồ vật lạc quẻ).
-- Part 2: 75% câu hỏi-đáp trực tiếp rõ ràng (Who/When/Where/Yes-No), ~25% câu trả lời gián tiếp quen thuộc ("I am not sure", "Let me check", "Ask the manager").`,
-          part34: `- Part 3 & 4: Hội thoại/bài nói ngắn gọn tự nhiên (P3: 6–8 lượt; P4: 75–100 từ), từ vựng B1 phổ thông, paraphrase nhẹ.`,
-          part5: `- Part 5: Câu 10–15 từ chuẩn ETS. 60% dễ (đại từ, giới từ, từ loại cơ bản, thì đơn), 30% trung bình B1–B2, 10% hơi nâng cao ở cuối. 4 phương án từ vựng phải cùng trường nghĩa văn phòng/đời sống hợp lý.`,
-          part67: `- Part 6 & 7: Văn bản 95–150 từ, thông tin rõ ràng, ưu tiên câu Detail/Purpose + 1–2 câu liên kết chéo trực quan.`
-        };
-        return `HIỆU CHỈNH ĐỘ KHÓ NỀN TẢNG DỄ (450–600 điểm):
-- 60% cơ bản (A2–B1) + 30% trung bình (B1–B2) + 10% hơi khó (B2). CẤM từ học thuật C1 hiếm gặp (scrutinize, recalibrate, municipal zoning, reconciliation, perishable, compulsory, consecutive).
-${antiBiasRule}
-${partSpecific[partHint] || `${partSpecific.part12}
-${partSpecific.part5}
-${partSpecific.part67}`}`;
-      }
-      if (diff === "750-900+") {
-        return `HIỆU CHỈNH ĐỘ KHÓ NÂNG CAO (750–900+ điểm):
-- Phân bố độ khó: 20% trung bình (B2), 50% nâng cao (B2+/C1), 30% bẫy sâu (C1, paraphrase tinh vi, câu hỏi hàm ý/suy luận chéo 2–3 văn bản, bẫy đồng âm và câu trả lời gián tiếp tỷ lệ cao ở Part 2).
-- Part 5 giữ câu 13–18 từ chuẩn ETS, tăng tỷ trọng câu từ vựng thương mại phân biệt sắc thái nghĩa, rút gọn mệnh đề, đảo ngữ/liên từ nâng cao.
-${antiBiasRule}`;
-      }
-      const etsStandard = {
-        part12: `- Part 1: Cả 4 câu (A)-(D) PHẢI dùng đồ vật/người thuộc CÙNG bối cảnh ảnh thật, bẫy bằng sai hành động, sai vị trí hoặc bị động trạng thái (is being + V3 vs is + V3) đúng chuẩn IIG.
-- Part 2: Đúng tỷ lệ đề thi thật IIG: ~60–65% hỏi-đáp trực tiếp (Wh/Yes-No/Or) + ~35–40% câu trả lời gián tiếp, câu hỏi phủ định/đuôi/trần thuật và bẫy đồng âm/lặp từ.`,
-        part34: `- Part 3 & 4: Độ dài chuẩn thi thật (P3: 7–10 lượt; P4: 85–115 từ), từ vựng công sở/dịch vụ B1–B2 tự nhiên. Đáp án đúng dùng Paraphrase chuẩn ETS (đổi từ đồng nghĩa, đôi khi có chi tiết đổi ý/xác nhận lại).`,
-        part5: `- Part 5 (ĐÚNG ĐƯỜNG CONG STUDY4 / ETS THẬT, câu dài 11–16 từ):
-  + 12 câu đầu (101–112 — Dễ, ăn điểm chắc): Đại từ (he/him/his/himself), giới từ phổ thông (to/in/on/at/with/for), từ loại rõ (-tion/-ly/-ive/-ed), thì cơ bản, từ vựng quen (recent, automatic, region, carry, selected).
-  + 10 câu giữa (113–122 — Trung bình chuẩn 600): Giới từ vs Liên từ (although/despite/until/unless), bị động, hiện tại hoàn thành, từ vựng văn phòng B1–B2 có 4 lựa chọn CÙNG trường nghĩa hợp lý (như solve/carry/impress/occupy hoặc attempt/industry/value/faculty).
-  + 8 câu cuối (123–130 — Khá/Khó chuẩn 700+): Rút gọn mệnh đề quan hệ (remitted/remitting), cụm liên từ/giới từ (In advance of / On behalf of / As long as), từ vựng B2+ (substantially, deteriorating, expressly, presentable).`,
-        part67: `- Part 6 & 7: Độ dài sát thi thật IIG (Part 6: 110–150 từ; Part 7 đoạn đơn: 120–185 từ; Double/Triple: mỗi văn bản 100–150 từ). Giữ chắc câu liên kết chéo thông tin (giảm giá, lịch trình, đổi phòng, hóa đơn) và paraphrase chuẩn ETS.`
-      };
-      return `HIỆU CHỈNH ĐỘ KHÓ CHUẨN THI THẬT IIG / STUDY4 (600–750 điểm — BẮT BUỘC TUÂN THỦ):
-- Phân bố độ khó y hệt đề thi thật ETS/IIG: 40% câu dễ (B1 đời sống/văn phòng ăn điểm chắc) + 40% câu trung bình (B2 văn phòng) + 20% câu khó vừa (B2+/C1 nhẹ ở cuối mỗi Part).
-- GIỮ CÂN BẰNG TUYỆT ĐỐI: KHÔNG dễ lố bằng nhiễu ngô nghê, và CẤM đẩy toàn bộ đề thành từ học thuật C1 nặng nề (KHÔNG lạm dụng: scrutinize, recalibrate, municipal zoning, reconciliation, perishable, compulsory, consecutive, circumvent, ubiquitous, dilapidated).
-${antiBiasRule}
-${etsStandard[partHint] || `${etsStandard.part12}
-${etsStandard.part5}
-${etsStandard.part67}`}`;
-    }
-
     const ROLLING_BLOCKS_200 = [
       {
         block: 1, start: 0, count: 25, useVisionPart1: true,
         desc: "Part 1 (6 câu Tranh Vision) + Part 2 (19 câu Hỏi-Đáp)",
         buildPrompt: (diff, topic, sceneKeys) => `Độ khó: ${diff}. Chủ đề chung: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part12")}
-Tạo đúng 25 câu (id 1..25) chuẩn đề thi thật ETS IIG, trả về DUY NHẤT 1 mảng JSON trực tiếp [ ... ] gồm 25 object (KHÔNG bọc thành object part1/part2 riêng):
-- Câu 1–6 (Part 1): Dùng ĐÚNG 6 mã sceneKey sau theo thứ tự: [${sceneKeys.join(", ")}]. Với mỗi câu, nhìn ảnh thật (hoặc visualFacts) viết audioScript gồm đúng 4 câu mô tả ngắn chuẩn ETS "(A) ... (B) ... (C) ... (D) ..." (1 câu đúng tuyệt đối dùng thì Hiện tại tiếp diễn hoặc Bị động chỉ trạng thái khớp ảnh, 3 câu nhiễu bẫy đồng âm/sai chủ ngữ/sai vị trí đồ vật). Trường options PHẢI là ["(A)","(B)","(C)","(D)"].
-- Câu 7–25 (Part 2): 19 câu Hỏi-Đáp phân vai Man:/Woman:. ${diff === "450-600" ? 'Tỷ lệ chắc điểm 550+: 11 câu Wh-question trả lời trực tiếp, 5 câu Yes/No rõ nghĩa, chỉ 3 câu trả lời gián tiếp quen thuộc ("I am not sure", "Let me check", "Ask the manager").' : 'Đảm bảo đúng tỷ lệ ETS: 8 câu Wh-question, 4 câu Yes/No, 4 câu gián tiếp ("I have not checked yet", "Ask the manager", ...), 3 câu hỏi đuôi/phủ định/trần thuật. Kèm bẫy lặp từ và đồng âm.'} Trường options PHẢI là ["(A)","(B)","(C)"].`
+Tạo đúng 25 câu (id 1..25) chuẩn đề thi thật ETS IIG, trả về JSON dạng {"groups": [...]} gồm đúng 2 phần tử:
+- Phần tử 1: {"part": 1, "questions": [6 câu Part 1 id 1..6]} — dùng ĐÚNG 6 mã sceneKey sau theo thứ tự: [${sceneKeys.join(", ")}]. Với mỗi câu, nhìn ảnh thật (hoặc visualFacts) viết audioScript gồm đúng 4 câu mô tả ngắn chuẩn ETS "(A) ... (B) ... (C) ... (D) ..." (1 câu đúng tuyệt đối dùng thì Hiện tại tiếp diễn hoặc Bị động chỉ trạng thái khớp ảnh, 3 câu nhiễu bẫy đồng âm/sai chủ ngữ/sai vị trí đồ vật). Trường options PHẢI là ["(A)","(B)","(C)","(D)"].
+- Phần tử 2: {"part": 2, "questions": [19 câu Part 2 id 7..25]} — phân vai Man:/Woman:, đúng tỷ lệ ETS: 8 câu Wh-question, 4 câu Yes/No, 4 câu gián tiếp ("I haven't checked yet", "Ask the manager", ...), 3 câu hỏi đuôi/phủ định/trần thuật, kèm bẫy lặp từ và đồng âm. Trường options PHẢI là ["(A)","(B)","(C)"].`
       },
       {
-        block: 2, start: 25, count: 24,
-        desc: "Part 2 (6 câu cuối) + Part 3 (6 hội thoại × 3 câu = 18 câu)",
+        block: 2, start: 25, count: 15,
+        desc: "Part 2 (6 câu cuối) + Part 3A (3 hội thoại × 3 câu = 9 câu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part34")}
-Tạo đúng 24 câu (id 26..49) trả về dạng mảng "groups":
-- Nhóm Part 2 (6 câu đơn id 26..31): ${diff === "450-600" ? '4 câu Wh/Yes-No thực tế văn phòng + 2 câu trả lời gián tiếp dễ đoán' : '6 câu Part 2 nâng nhẹ độ khó (ưu tiên câu trả lời gián tiếp, câu trần thuật, bẫy đồng âm)'}, options là ["(A)","(B)","(C)"].
-- 6 nhóm Part 3 (id 32..49, MỖI nhóm đúng 3 câu):
-  + 5 hội thoại 2 người (Man:/Woman:) + 1 hội thoại 3 người (Man 1:/Woman:/Man 2:).
-  + ${diff === "450-600" ? 'Tối đa 1 câu hỏi hàm ý dễ hiểu; ưu tiên câu hỏi thông tin chính (Who/Where/What problem/What next).' : 'Có ít nhất 2 câu hỏi hàm ý ("What does the woman mean when she says, [...]?").'}
-  + Không lặp lại audioScript trong từng câu; để audioScript ở cấp group.`
+Tạo đúng 15 câu (id 26..40) trả về JSON dạng {"groups": [...]} gồm đúng 4 phần tử:
+- Phần tử 1 (Part 2): {"part": 2, "questions": [6 câu Part 2 id 26..31 khó hơn, ưu tiên câu trả lời gián tiếp, câu trần thuật, bẫy đồng âm; mỗi câu có audioScript phân vai Man:/Woman:, options ["(A)","(B)","(C)"], correctLetter, explanation]}.
+- Phần tử 2..4 (Part 3): 3 nhóm Part 3 (id 32..40, mỗi nhóm đúng 3 câu, để audioScript ở cấp group, có ít nhất 1 câu hỏi hàm ý "What does the speaker mean when saying '...'?").`
       },
       {
-        block: 3, start: 49, count: 21,
-        desc: "Part 3 (7 hội thoại × 3 câu = 21 câu, gồm 3 bài kèm bảng biểu)",
+        block: 3, start: 40, count: 15,
+        desc: "Part 3B (5 hội thoại × 3 câu = 15 câu, gồm hội thoại 3 người)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part34")}
-Tạo đúng 7 nhóm Part 3 (id 50..70, mỗi nhóm đúng 3 câu = 21 câu) trả về dạng mảng "groups":
-- 4 nhóm đầu (id 50..61): gồm 1 hội thoại 3 người nói, câu hỏi sát nội dung hội thoại chuẩn ETS.
-- 3 nhóm cuối (id 62..70): BẮT BUỘC có trường "visualGraphic": {"title": "...", "headers": [...], "rows": [[...]]} (bảng giá, lịch trình, danh sách phòng, sơ đồ vị trí) và có 1 câu hỏi bắt đầu bằng "Look at the graphic..." yêu cầu đối chiếu thông tin giữa audioScript và bảng.`
+Tạo đúng 5 nhóm Part 3 (id 41..55, mỗi nhóm đúng 3 câu = 15 câu) trả về dạng {"groups": [...]}:
+- Gồm 4 hội thoại 2 người (Man:/Woman:) + 1 hội thoại 3 người (Man 1:/Woman:/Man 2:).
+- Có ít nhất 2 câu hỏi hàm ý/suy luận ("What does the woman mean when she says, '...'?").
+- Để audioScript ở cấp group, không lặp lại trong từng câu.`
       },
       {
-        block: 4, start: 70, count: 15,
+        block: 4, start: 55, count: 15,
+        desc: "Part 3C (5 hội thoại × 3 câu = 15 câu, gồm 3 bài kèm bảng biểu)",
+        buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
+Tạo đúng 5 nhóm Part 3 (id 56..70, mỗi nhóm đúng 3 câu = 15 câu) trả về dạng {"groups": [...]}:
+- 2 nhóm đầu (id 56..61): gồm 1 hội thoại 3 người nói + câu hỏi hàm ý.
+- 3 nhóm cuối (id 62..70): BẮT BUỘC có "visualGraphic": {"title": "...", "headers": [...], "rows": [[...]]} (bảng giá, lịch trình, danh sách phòng, sơ đồ vị trí) và có 1 câu hỏi bắt đầu bằng "Look at the graphic..." đối chiếu audio với bảng.`
+      },
+      {
+        block: 5, start: 70, count: 15,
         desc: "Part 4A (5 bài nói × 3 câu = 15 câu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part34")}
 Tạo đúng 5 nhóm Part 4 (id 71..85, mỗi nhóm đúng 3 câu = 15 câu) trả về dạng mảng "groups":
 - Đa dạng thể loại ETS: tin nhắn thoại (voicemail), thông báo sân bay/cửa hàng, giới thiệu diễn giả, tin tức radio, hướng dẫn tour.
-- ${diff === "450-600" ? 'Câu hỏi tập trung vào mục đích, địa điểm, thời gian, hành động tiếp theo; tối đa 1 câu hàm ý đơn giản.' : 'Có ít nhất 2 câu hỏi hàm ý ("What does the speaker imply when saying [...]?").'}`
+- Có ít nhất 2 câu hỏi hàm ý ("What does the speaker imply when saying '...'?").`
       },
       {
-        block: 5, start: 85, count: 15,
+        block: 6, start: 85, count: 15,
         desc: "Part 4B (5 bài nói × 3 câu = 15 câu, gồm 3 bài kèm bảng biểu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part34")}
 Tạo đúng 5 nhóm Part 4 (id 86..100, mỗi nhóm đúng 3 câu = 15 câu) trả về dạng mảng "groups":
 - 2 nhóm đầu (id 86..91): bài nói công sở/họp nhóm.
 - 3 nhóm cuối (id 92..100): BẮT BUỘC có "visualGraphic": {"title": "...", "headers": [...], "rows": [[...]]} và có câu hỏi "Look at the graphic..." đối chiếu audio với bảng.`
       },
       {
-        block: 6, start: 100, count: 30,
-        desc: "Part 5 (30 câu: Ngữ pháp & Từ vựng chuẩn ETS)",
+        block: 7, start: 100, count: 30,
+        desc: "Part 5 (30 câu: 15 Ngữ pháp + 15 Từ vựng chuẩn ETS)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part5")}
 Tạo đúng 30 câu Part 5 (id 101..130) chuẩn ETS:
-- ${diff === "450-600" ? '18 câu Ngữ pháp ăn điểm nhanh: Từ loại cơ bản (6), Đại từ/Sở hữu (3), Giới từ cơ bản in/on/at/to/for/with (3), Thì & Bị động cơ bản (3), Liên từ phổ thông because/although/until/if (3) + 12 câu Từ vựng văn phòng/đời sống phổ thông (KHÔNG dùng từ C1 hiếm).' : '15 câu Ngữ pháp đa dạng: Từ loại (5), Giới từ vs Liên từ (3), Thì & Bị động (3), Đại từ/Sở hữu (2), Mệnh đề quan hệ & Rút gọn (2) + 15 câu Từ vựng & Collocation thương mại (trải dần từ dễ B1 ở 101–115 đến khó B2/C1 ở 121–130).'}
+- 15 câu Ngữ pháp đa dạng: Từ loại (5), Giới từ vs Liên từ (3), Thì & Bị động (3), Đại từ/Sở hữu (2), Mệnh đề quan hệ & Rút gọn (2).
+- 15 câu Từ vựng & Collocation thương mại (chọn đúng nghĩa ngữ cảnh).
 - QUAN TRỌNG: Chỉ có DUY NHẤT 1 đáp án đúng không mơ hồ; đảm bảo correctLetter khớp 100% với explanation.`
       },
       {
-        block: 7, start: 130, count: 16,
+        block: 8, start: 130, count: 16,
         desc: "Part 6 (4 bài đọc × 4 câu = 16 câu, mỗi bài có 1 câu điền cả câu)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 4 nhóm Part 6 (id 131..146, mỗi nhóm đúng 4 câu = 16 câu) trả về dạng mảng "groups":
 - Thể loại: Email, Thông báo nội bộ, Thư khách hàng, Quảng cáo/Bài báo.
 - Trong passages[0].content đánh dấu rõ [131]..[134] (và tương tự cho các bài sau).
 - BẮT BUỘC mỗi bài có đúng 1 câu điền CẢ CÂU HOÀN CHỈNH (Sentence Insertion) kiểm tra mạch văn + 3 câu từ loại/thì/từ vựng.`
       },
       {
-        block: 8, start: 146, count: 14,
+        block: 9, start: 146, count: 14,
         desc: "Part 7A — Đoạn đơn phần 1 (5 bài: id 147–160)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 5 nhóm Part 7 Single Passage (id 147..160, tổng 14 câu: 2 bài × 2 câu, 2 bài × 3 câu, 1 bài × 4 câu) trả về dạng mảng "groups":
 - Gồm ít nhất 1 chuỗi tin nhắn nhóm (Text Message Chain / Online Chat có mốc giờ [9:15 AM] và câu hỏi hàm ý "What does X mean when writing '...'?").
-- ${diff === "450-600" ? 'Bài đọc ngắn gọn rõ ràng (90–150 từ), đáp án đúng dùng từ đồng nghĩa B1 dễ nhận ra.' : 'Bài đọc đầy đủ chi tiết thật (120–210 từ), dùng Paraphrase chuẩn ETS trong đáp án đúng.'}`
+- Bài đọc phải dài đầy đủ chi tiết thật (120–220 từ), dùng Paraphrase trong đáp án đúng (KHÔNG chép nguyên văn).`
       },
       {
-        block: 9, start: 160, count: 15,
+        block: 10, start: 160, count: 15,
         desc: "Part 7B — Đoạn đơn phần 2 (5 bài: id 161–175)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 5 nhóm Part 7 Single Passage (id 161..175, tổng 15 câu: 5 bài × 3 câu hoặc 3-3-3-3-3 / 2-3-3-3-4) trả về dạng mảng "groups":
-- Có ít nhất ${diff === "450-600" ? '1' : '2'} bài có câu hỏi chèn câu vào vị trí [1], [2], [3], [4] trong đoạn văn.
+- Có ít nhất 2 bài có câu hỏi chèn câu vào vị trí [1], [2], [3], [4] trong đoạn văn.
 - Có câu hỏi NOT/TRUE và câu hỏi từ đồng nghĩa trong ngữ cảnh ("The word '...' in paragraph 2 is closest in meaning to").`
       },
       {
-        block: 10, start: 175, count: 10,
+        block: 11, start: 175, count: 10,
         desc: "Part 7C — 2 bài Đoạn Đôi (Double Passages: id 176–185)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 2 nhóm Part 7 Double Passage (id 176..180 và 181..185, mỗi nhóm 5 câu = 10 câu) trả về dạng mảng "groups":
 - Mỗi nhóm PHẢI có mảng "passages" gồm ĐÚNG 2 văn bản liên quan nhau (VD: Email + Bảng giá/Hóa đơn; Quảng cáo + Đơn khiếu nại).
-- Mỗi nhóm PHẢI có ít nhất ${diff === "450-600" ? '1–2 câu liên kết thông tin rõ ràng (ngày giờ, giá tiền, tên người)' : '2 câu hỏi liên kết thông tin giữa 2 văn bản (phải đọc cả 2 mới tính/suy ra được đáp án)'}.`
+- Mỗi nhóm PHẢI có ít nhất 2 câu hỏi liên kết thông tin giữa 2 văn bản (phải đọc cả 2 mới tính/suy ra được đáp án).`
       },
       {
-        block: 11, start: 185, count: 15,
+        block: 12, start: 185, count: 15,
         desc: "Part 7D — 3 bài Đoạn Ba (Triple Passages: id 186–200)",
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(diff, "part67")}
 Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, mỗi nhóm 5 câu = 15 câu) trả về dạng mảng "groups":
 - Mỗi nhóm PHẢI có mảng "passages" gồm ĐÚNG 3 văn bản liên kết chặt chẽ (VD: Trang web/Thông báo + Email đặt hàng + Đánh giá/Hóa đơn).
-- Mỗi nhóm PHẢI có ít nhất ${diff === "450-600" ? '1–2 câu đối chiếu trực quan giữa các văn bản (mã đơn, giá tiền, ngày giao)' : '2 câu liên kết chéo thông tin giữa 2–3 văn bản (ngày tháng, giá tiền, mã sản phẩm, tên người)'}.`
+- Mỗi nhóm PHẢI có ít nhất 2 câu liên kết chéo thông tin giữa 2–3 văn bản (ngày tháng, giá tiền, mã sản phẩm, tên người).`
       }
     ];
 
@@ -2204,8 +1894,8 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       bgPaused: false,
       bgRollingDone: true,
       bgFailedBlocks: [],
-      part1ColorMode: false,
-      showQuickHint: false
+      bgBlockErrors: {},
+      part1ColorMode: false
     };
 
     function mapCorrectLetterToIndex(raw) {
@@ -2284,47 +1974,38 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       };
     }
 
-    // Flattens either `groups` schema, flat question array, OR wrapped multi-key JSON ({part1:[...], part2:[...]}, {data:[...]}, etc.)
-    function extractEntriesFromAiJson(node, depth = 0) {
-      if (!node || depth > 4) return [];
-      if (Array.isArray(node)) return node;
-      if (typeof node !== "object") return [];
-      // Direct question or group object
-      if (Array.isArray(node.questions)) return [node];
-      if (node.audioScript || node.question || Array.isArray(node.options)) return [node];
-
-      const knownArrayKeys = ["groups", "questions", "items", "data", "blocks", "parts", "exam", "test"];
-      for (const k of knownArrayKeys) {
-        if (Array.isArray(node[k]) && node[k].length) return node[k];
-      }
-      // Collect arrays across multi-part keys like { part1: [...], part2: [...] } or nested objects
-      const collected = [];
-      for (const [key, val] of Object.entries(node)) {
-        const partMatch = key.match(/part[_\s-]?([1-7])/i);
-        const inferredPart = partMatch ? Number(partMatch[1]) : null;
-        if (Array.isArray(val)) {
-          val.forEach((item) => {
-            if (item && typeof item === "object") {
-              collected.push(inferredPart && !item.part ? { ...item, part: inferredPart } : item);
-            }
-          });
-        } else if (val && typeof val === "object") {
-          const nested = extractEntriesFromAiJson(val, depth + 1);
-          nested.forEach((item) => {
-            if (item && typeof item === "object") {
-              collected.push(inferredPart && !item.part ? { ...item, part: inferredPart } : item);
-            }
-          });
-        }
-      }
-      return collected;
-    }
-
+    // Flattens either `groups` schema OR flat question array into normalized questions with shared groupId
     function normalizeAiResponseToQuestions(parsed, startId = 1, blockTag = "b") {
       const out = [];
       let nextId = startId;
 
-      const list = extractEntriesFromAiJson(parsed);
+      let list = [];
+      if (Array.isArray(parsed)) {
+        list = parsed;
+      } else if (parsed && typeof parsed === "object") {
+        if (Array.isArray(parsed.groups)) list = parsed.groups;
+        else if (Array.isArray(parsed.questions)) list = parsed.questions;
+        else if (Array.isArray(parsed.items)) list = parsed.items;
+        else if (Array.isArray(parsed.sections)) list = parsed.sections;
+        else if (Array.isArray(parsed.data)) list = parsed.data;
+        else {
+          // Fallback: collect all array-valued properties in order (e.g. { part1: [...], part2: [...] } or { exam: { groups: [...] } })
+          for (const [k, val] of Object.entries(parsed)) {
+            if (Array.isArray(val)) {
+              const partHintMatch = k.match(/part[_\s-]?([1-7])/i);
+              const partHint = partHintMatch ? Number(partHintMatch[1]) : null;
+              val.forEach((item) => {
+                if (item && typeof item === "object") {
+                  list.push(partHint && !item.part ? { ...item, part: partHint } : item);
+                }
+              });
+            } else if (val && typeof val === "object") {
+              if (Array.isArray(val.groups)) list.push(...val.groups);
+              else if (Array.isArray(val.questions)) list.push(...val.questions);
+            }
+          }
+        }
+      }
 
       list.forEach((entry, gIdx) => {
         if (entry && Array.isArray(entry.questions)) {
@@ -2385,7 +2066,7 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       const schemaInstruction = `
 QUY TẮC JSON BẮT BUỘC (ETS IIG STANDARD):
 1. Chỉ trả về DUY NHẤT JSON hợp lệ (Array hoặc Object chứa "groups"), KHÔNG bọc markdown, KHÔNG thêm lời dẫn.
-2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."} TUYỆT ĐỐI tuân thủ đúng đường cong độ khó đã ghi ở đầu prompt, KHÔNG tạo nhiễu lạc quẻ/vô lý, KHÔNG lạm dụng từ C1 học thuật, và phân bổ đáp án đúng đều giữa A/B/C/D (không quá 2 câu liên tiếp cùng đáp án).
+2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."}
 3. Với Part 1, CHỈ dùng sceneKey trong danh sách sau và viết 1 câu đúng khớp 100% cảnh thật + 3 câu nhiễu ETS:
 ${sceneCatalogSpec}
 4. CẤU TRÚC CHUẨN:
@@ -2421,10 +2102,11 @@ ${sceneCatalogSpec}
         }
       }
 
+      const timeoutMs = appState.connMode === "direct" ? 120000 : 240000;
       let lastError = null;
       for (let attempt = 0; attempt <= retries; attempt++) {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 75000);
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
         const allowVisionThisTry = visionImages.length > 0 && attempt === 0;
 
         try {
@@ -2496,7 +2178,8 @@ ${sceneCatalogSpec}
           }
 
           clearTimeout(timeoutId);
-          const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+          const noThink = rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+          const cleaned = noThink.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
           const firstArr = cleaned.indexOf("[");
           const firstObj = cleaned.indexOf("{");
           let startPos = -1;
@@ -2513,9 +2196,15 @@ ${sceneCatalogSpec}
           return parsed;
         } catch (err) {
           clearTimeout(timeoutId);
-          lastError = err;
+          const isAbort = err && err.name === "AbortError";
+          lastError = isAbort
+            ? new Error(`Quá thời gian chờ (${Math.round(timeoutMs / 1000)}s) — AI Thinking lâu hoặc Bridge đang bận`)
+            : err;
+          if (isAbort && appState.connMode !== "direct") {
+            break;
+          }
           if (attempt < retries) {
-            await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
+            await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
           }
         }
       }
@@ -2544,23 +2233,21 @@ ${sceneCatalogSpec}
         if (structure === "full_200") {
           const b1 = ROLLING_BLOCKS_200[0];
           const p1Keys = pickRandomSceneKeys(6);
-          document.getElementById("lobbyLoadingTitle").textContent = "Đang sinh Block 1/11 (6 câu Part 1 Vision + 19 câu Part 2)...";
-          let parsed = await callAiModelForJson(b1.buildPrompt(difficulty, topic, p1Keys), { visionSceneKeys: p1Keys });
+          document.getElementById("lobbyLoadingTitle").textContent = `Đang sinh Block 1/${ROLLING_BLOCKS_200.length} (6 câu Part 1 Vision + 19 câu Part 2)...`;
+          const parsed = await callAiModelForJson(b1.buildPrompt(difficulty, topic, p1Keys), { visionSceneKeys: p1Keys });
           if (session !== activeExam.sessionId) return;
 
-          let qList = normalizeAiResponseToQuestions(parsed, 1, "b1");
-          if (!qList.length) {
-            document.getElementById("lobbyLoadingTitle").textContent = "AI trả sai cấu trúc Block 1 — đang tự động thử lại...";
-            parsed = await callAiModelForJson(b1.buildPrompt(difficulty, topic, p1Keys), { visionSceneKeys: null, retries: 1 });
-            if (session !== activeExam.sessionId) return;
-            qList = normalizeAiResponseToQuestions(parsed, 1, "b1");
-          }
-          if (!qList.length) {
-            throw new Error("AI trả về JSON không chứa câu hỏi hợp lệ cho Block 1. Hãy thử bấm tạo đề lại hoặc đổi model trong ⚙️ AI Proxy & Voice.");
-          }
+          const qList = normalizeAiResponseToQuestions(parsed, 1, "b1");
           const slots = new Array(200).fill(null);
+          let b1Filled = 0;
           for (let i = 0; i < b1.count; i++) {
-            if (qList[i]) slots[i] = { ...qList[i], id: i + 1 };
+            if (qList[i]) {
+              slots[i] = { ...qList[i], id: i + 1 };
+              b1Filled++;
+            }
+          }
+          if (b1Filled === 0) {
+            console.warn("[Block 1] Parsed JSON yielded 0 questions:", parsed);
           }
 
           // Remember theme to keep next exam fresh
@@ -2578,7 +2265,11 @@ ${sceneCatalogSpec}
             seconds: 120 * 60
           });
 
-          runRollingBlocksBackground(session, difficulty, topic, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+          const nextBlocks = ROLLING_BLOCKS_200.slice(1).map((b) => b.block);
+          if (b1Filled < b1.count) {
+            nextBlocks.unshift(1);
+          }
+          runRollingBlocksBackground(session, difficulty, topic, nextBlocks);
         } else {
           const p1Keys = pickRandomSceneKeys(structure === "part1_6" ? 6 : 2);
           const presets = {
@@ -2586,9 +2277,7 @@ ${sceneCatalogSpec}
               title: `Mini Full-Test Chuẩn IIG 25 Câu (${difficulty})`,
               seconds: 30 * 60,
               vision: p1Keys,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(difficulty, "all")}
-Tạo đúng 25 câu (id 1..25) đủ 7 Part trả về dạng "groups":
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 25 câu (id 1..25) đủ 7 Part trả về dạng "groups":
 - Câu 1–2: Part 1 dùng sceneKey [${p1Keys.join(", ")}], options ["(A)","(B)","(C)","(D)"].
 - Câu 3–5: Part 2 (1 câu gián tiếp, 2 câu Wh/Yes-No), options ["(A)","(B)","(C)"].
 - Câu 6–8: 1 nhóm Part 3 (3 câu kèm visualGraphic bảng biểu).
@@ -2601,37 +2290,27 @@ Tạo đúng 25 câu (id 1..25) đủ 7 Part trả về dạng "groups":
               title: `Luyện Riêng Part 1: 6 Câu Tranh Vision IIG (${difficulty})`,
               seconds: 8 * 60,
               vision: p1Keys,
-              prompt: `Độ khó: ${difficulty}.
-${getDifficultyCalibrationGuide(difficulty, "part12")}
-Tạo đúng 6 câu Part 1 (id 1..6) chuẩn ETS dùng lần lượt 6 sceneKey: [${p1Keys.join(", ")}]. Mỗi câu viết audioScript "(A) ... (B) ... (C) ... (D) ..." khớp 100% ảnh thật, options là ["(A)","(B)","(C)","(D)"].`
+              prompt: `Độ khó: ${difficulty}. Tạo đúng 6 câu Part 1 (id 1..6) chuẩn ETS dùng lần lượt 6 sceneKey: [${p1Keys.join(", ")}]. Mỗi câu viết audioScript "(A) ... (B) ... (C) ... (D) ..." khớp 100% ảnh thật, options là ["(A)","(B)","(C)","(D)"].`
             },
             part2_25: {
               title: `Luyện Riêng Part 2: 25 Câu Hỏi-Đáp Ẩn Chữ (${difficulty})`,
               seconds: 18 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(difficulty, "part12")}
-Tạo đúng 25 câu Part 2 (id 1..25) chuẩn ETS: ${difficulty === "450-600" ? 'ưu tiên 75–80% câu Wh/Yes-No trả lời trực tiếp rõ ràng, chỉ ~20% câu trả lời gián tiếp dễ đoán' : 'gồm ~35–40% câu trả lời gián tiếp, bẫy đồng âm, câu hỏi đuôi/phủ định/trần thuật'}. Phân vai Man:/Woman: trong audioScript, options là ["(A)","(B)","(C)"].`
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 25 câu Part 2 (id 1..25) chuẩn ETS: gồm ~40% câu trả lời gián tiếp, bẫy đồng âm, câu hỏi đuôi/phủ định/trần thuật. Phân vai Man:/Woman: trong audioScript, options là ["(A)","(B)","(C)"].`
             },
             part34_18: {
               title: `Luyện Riêng Part 3 & 4: 6 Đoạn Kèm Bảng Biểu (${difficulty})`,
               seconds: 20 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(difficulty, "part34")}
-Tạo đúng 6 nhóm (id 1..18, mỗi nhóm 3 câu) trả về dạng "groups": 3 nhóm Part 3 (1 nhóm 3 người nói, 1 nhóm có visualGraphic bảng biểu) + 3 nhóm Part 4 (1 nhóm có visualGraphic bảng biểu).`
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 6 nhóm (id 1..18, mỗi nhóm 3 câu) trả về dạng "groups": 3 nhóm Part 3 (1 nhóm 3 người nói, 1 nhóm có visualGraphic bảng biểu) + 3 nhóm Part 4 (1 nhóm có visualGraphic bảng biểu, có câu hỏi hàm ý).`
             },
             part5_30: {
               title: `Luyện Riêng Part 5: 30 Câu Ngữ Pháp & Từ Vựng (${difficulty})`,
               seconds: 15 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(difficulty, "part5")}
-Tạo đúng 30 câu Part 5 (id 1..30) chuẩn ETS: ${difficulty === "450-600" ? '18 câu Ngữ pháp cơ bản-trung bình + 12 câu Từ vựng phổ thông TOEIC 500–600 (câu ngắn 10–15 từ, KHÔNG dùng từ C1 hiếm)' : '15 câu Ngữ pháp + 15 câu Từ vựng/Collocation trải dần từ dễ đến khó giống Study4/ETS thật'}, chỉ 1 đáp án đúng duy nhất.`
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 30 câu Part 5 (id 1..30) chuẩn ETS: 15 câu Ngữ pháp + 15 câu Từ vựng/Collocation, chỉ 1 đáp án đúng duy nhất.`
             },
             part67_24: {
               title: `Luyện Riêng Part 6 & 7: 24 Câu Đọc Hiểu (${difficulty})`,
               seconds: 35 * 60,
-              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}.
-${getDifficultyCalibrationGuide(difficulty, "part67")}
-Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
+              prompt: `Độ khó: ${difficulty}. Chủ đề: ${topic}. Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
 - 2 nhóm Part 6 (id 1..8, mỗi bài 4 câu có 1 câu điền cả câu).
 - 2 nhóm Part 7 Single Passage (id 9..14, gồm 1 Text Message Chain + 1 bài có câu chèn [1]-[4]).
 - 2 nhóm Part 7 Double Passage (id 15..24, mỗi bài 2 văn bản × 5 câu có câu liên kết thông tin chéo).`
@@ -2672,11 +2351,18 @@ Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
       const spinner = document.getElementById("bgRollingSpinner");
       const retryBtn = document.getElementById("btnRetryFailedBlocks");
       const fill = document.getElementById("bgRollingProgressFill");
+      const totalBlocks = ROLLING_BLOCKS_200.length;
       bar.classList.remove("hidden");
       spinner.classList.remove("hidden");
       retryBtn.classList.add("hidden");
-      activeExam.bgFailedBlocks = [];
+      activeExam.bgFailedBlocks = (activeExam.bgFailedBlocks || []).filter((n) => !blockNumbers.includes(n));
+      if (!activeExam.bgBlockErrors) activeExam.bgBlockErrors = {};
+      blockNumbers.forEach((n) => delete activeExam.bgBlockErrors[n]);
       activeExam.bgRollingDone = false;
+
+      if (!activeExam.questions[activeExam.currentIndex]) {
+        renderActiveQuestion();
+      }
 
       for (const bNum of blockNumbers) {
         if (session !== activeExam.sessionId) return;
@@ -2691,12 +2377,12 @@ Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
 
         const loadedNow = activeExam.questions.filter(Boolean).length;
         if (fill) fill.style.width = `${Math.max(8, Math.round((loadedNow / 200) * 100))}%`;
-        document.getElementById("bgRollingText").textContent = `Đang nạp nền: ${loadedNow}/200 câu (Block ${bNum}/11: ${blockInfo.desc})`;
+        document.getElementById("bgRollingText").textContent = `Đang nạp nền: ${loadedNow}/200 câu (Block ${bNum}/${totalBlocks}: ${blockInfo.desc})`;
 
         try {
           const p1Keys = blockInfo.useVisionPart1 ? pickRandomSceneKeys(6) : null;
           const prompt = blockInfo.buildPrompt(difficulty, topic, p1Keys);
-          const parsed = await callAiModelForJson(prompt, { visionSceneKeys: p1Keys, retries: 2 });
+          const parsed = await callAiModelForJson(prompt, { visionSceneKeys: p1Keys, retries: 1 });
           if (session !== activeExam.sessionId) return;
 
           const qList = normalizeAiResponseToQuestions(parsed, blockInfo.start + 1, `b${bNum}`);
@@ -2708,18 +2394,30 @@ Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
               filledCount++;
             }
           }
-          if (filledCount < blockInfo.count && !activeExam.bgFailedBlocks.includes(bNum)) {
-            activeExam.bgFailedBlocks.push(bNum);
+          if (filledCount < blockInfo.count) {
+            if (!activeExam.bgFailedBlocks.includes(bNum)) activeExam.bgFailedBlocks.push(bNum);
+            activeExam.bgBlockErrors[bNum] = `AI chỉ trả về ${filledCount}/${blockInfo.count} câu`;
+            retryBtn.classList.remove("hidden");
+          } else {
+            delete activeExam.bgBlockErrors[bNum];
+            activeExam.bgFailedBlocks = activeExam.bgFailedBlocks.filter((n) => n !== bNum);
           }
           refreshRollingProgressUi();
           renderMatrixGrid();
-          // If user is currently waiting on one of these slots, re-render immediately!
           if (activeExam.currentIndex >= blockInfo.start && activeExam.currentIndex < blockInfo.start + blockInfo.count) {
             renderActiveQuestion();
           }
           autoSaveDraftExam();
         } catch (err) {
-          activeExam.bgFailedBlocks.push(bNum);
+          console.error(`[Rolling Block ${bNum}]`, err);
+          if (!activeExam.bgFailedBlocks.includes(bNum)) activeExam.bgFailedBlocks.push(bNum);
+          const errMsg = (err && err.message) ? err.message : "Lỗi kết nối hoặc JSON không hợp lệ";
+          activeExam.bgBlockErrors[bNum] = errMsg;
+          document.getElementById("bgRollingText").textContent = `⚠️ Block ${bNum}/${totalBlocks} lỗi: ${errMsg.slice(0, 90)}`;
+          retryBtn.classList.remove("hidden");
+          if (activeExam.currentIndex >= blockInfo.start && activeExam.currentIndex < blockInfo.start + blockInfo.count) {
+            renderActiveQuestion();
+          }
         }
       }
 
@@ -2730,13 +2428,19 @@ Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
       if (fill) fill.style.width = `${Math.round((finalLoaded / 200) * 100)}%`;
 
       if (activeExam.bgFailedBlocks.length > 0) {
-        document.getElementById("bgRollingText").textContent = `Đã nạp ${finalLoaded}/200 câu (Còn ${activeExam.bgFailedBlocks.length} Block lỗi mạng — bấm Tải lại).`;
+        const firstFailed = activeExam.bgFailedBlocks[0];
+        const sampleErr = activeExam.bgBlockErrors[firstFailed] || "Lỗi kết nối";
+        document.getElementById("bgRollingText").textContent = `Đã nạp ${finalLoaded}/200 câu • ${activeExam.bgFailedBlocks.length} Block lỗi (${sampleErr.slice(0, 70)}) — bấm Tải lại.`;
         retryBtn.classList.remove("hidden");
       } else {
         document.getElementById("bgRollingText").textContent = `✅ Đã nạp hoàn tất 200/200 câu Full-Test IIG!`;
         setTimeout(() => {
           if (session === activeExam.sessionId) bar.classList.add("hidden");
         }, 4500);
+      }
+
+      if (!activeExam.questions[activeExam.currentIndex]) {
+        renderActiveQuestion();
       }
     }
 
@@ -2846,11 +2550,9 @@ Tạo đúng 24 câu (id 1..24) trả về dạng "groups":
 
       const session = ++activeExam.sessionId;
       try {
-        const prompt = `Độ khó: ${difficulty}.
-${getDifficultyCalibrationGuide(difficulty, "all")}
-Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] trả về dạng "groups":
+        const prompt = `Độ khó: ${difficulty}. Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] trả về dạng "groups":
 - Câu 1–3: Part 2 (options ["(A)","(B)","(C)"]).
-- Câu 4–11: Part 5 (ngữ pháp & từ vựng đúng mức độ khó đã chọn).
+- Câu 4–11: Part 5 (ngữ pháp & từ vựng bẫy ETS).
 - Câu 12–15: 1 nhóm Part 7 (4 câu) lồng ghép các từ vựng/cấu trúc trên.`;
         const parsed = await callAiModelForJson(prompt);
         if (session !== activeExam.sessionId) return;
@@ -2965,7 +2667,12 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
         // Resume any unloaded blocks if Full-Test 200Q
         if (activeExam.isFull200) {
           const missingBlocks = ROLLING_BLOCKS_200
-            .filter((b) => !activeExam.questions[b.start])
+            .filter((b) => {
+              for (let i = 0; i < b.count; i++) {
+                if (!activeExam.questions[b.start + i]) return true;
+              }
+              return false;
+            })
             .map((b) => b.block);
           if (missingBlocks.length) {
             runRollingBlocksBackground(session, activeExam.difficulty, activeExam.topic, missingBlocks);
@@ -2996,85 +2703,24 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
     }
 
     function exportExamToJsonFile() {
-      let sourceQuestions = activeExam.questions.filter(Boolean);
-      let sourceTitle = activeExam.title;
-      let progressData = null;
-
-      if (sourceQuestions.length) {
-        progressData = {
-          answers: activeExam.answers || {},
-          eliminated: activeExam.eliminated || {},
-          flags: activeExam.flags || [],
-          playCounts: activeExam.playCounts || {},
-          questionTimes: activeExam.questionTimes || {},
-          passageHighlights: activeExam.passageHighlights || {},
-          currentIndex: activeExam.currentIndex || 0,
-          secondsLeft: activeExam.secondsLeft,
-          secondsTotal: activeExam.secondsTotal,
-          difficulty: activeExam.difficulty || "600-750",
-          topic: activeExam.topic || "",
-          strictMode: Boolean(activeExam.strictMode),
-          isFull200: Boolean(activeExam.isFull200)
-        };
-      } else {
-        // Fallback to auto-saved draft in localStorage before falling back to sample
-        try {
-          const rawDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
-          if (rawDraft) {
-            const draft = JSON.parse(rawDraft);
-            const draftValid = Array.isArray(draft.questions) ? draft.questions.filter(Boolean) : [];
-            if (draftValid.length) {
-              sourceQuestions = draftValid;
-              sourceTitle = draft.title || `Đề Đang Làm Dở (${draftValid.length} câu)`;
-              progressData = {
-                answers: draft.answers || {},
-                eliminated: draft.eliminated || {},
-                flags: draft.flags || [],
-                playCounts: draft.playCounts || {},
-                questionTimes: draft.questionTimes || {},
-                passageHighlights: draft.passageHighlights || {},
-                currentIndex: draft.currentIndex || 0,
-                secondsLeft: draft.secondsLeft,
-                secondsTotal: draft.secondsTotal,
-                difficulty: draft.difficulty || "600-750",
-                topic: draft.topic || "",
-                strictMode: Boolean(draft.strictMode),
-                isFull200: Boolean(draft.isFull200)
-              };
-            }
-          }
-        } catch (e) {}
-      }
-
-      const list = sourceQuestions.length
-        ? sourceQuestions
-        : normalizeAiResponseToQuestions(OFFLINE_SAMPLE_25, 1, "sample");
-
+      const valid = activeExam.questions.filter(Boolean);
+      const list = valid.length ? valid : normalizeAiResponseToQuestions(OFFLINE_SAMPLE_25, 1, "sample");
       const bundle = {
         app: "IIG TOEIC CBT Studio v7",
         exportedAt: new Date().toISOString(),
-        title: sourceQuestions.length ? (sourceTitle || `Đề TOEIC (${list.length} câu)`) : "Đề Mẫu Chuẩn IIG (25 câu)",
-        questions: list,
-        progress: progressData
+        title: valid.length ? activeExam.title : "Đề Mẫu Chuẩn IIG (25 câu)",
+        questions: list
       };
-
       const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `iig-toeic-exam-${list.length}q-${Date.now()}.json`;
+      a.download = `iig-toeic-exam-${Date.now()}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      const answeredCnt = progressData ? Object.keys(progressData.answers || {}).length : 0;
-      showToast(
-        answeredCnt > 0
-          ? `Đã xuất ${list.length} câu + tiến độ (${answeredCnt} câu đã làm) ra .JSON!`
-          : `Đã xuất đề (${list.length} câu) ra file .JSON!`,
-        "📥"
-      );
+      showToast(`Đã xuất đề (${list.length} câu) ra file .JSON!`, "📥");
     }
 
     function importExamFromJsonFile(event) {
@@ -3087,52 +2733,18 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
           const parsed = JSON.parse(String(e.target.result || "{}"));
           const normalized = normalizeAiResponseToQuestions(parsed, 1, "import");
           if (!normalized.length) throw new Error("File JSON không chứa danh sách câu hỏi hợp lệ.");
-
-          stopAudioPlayback();
-          cancelAutoPlayCountdown();
-          clearInterval(activeExam.timerId);
-
-          const prog = parsed && typeof parsed.progress === "object" ? parsed.progress : null;
-          const strictMode = prog && typeof prog.strictMode === "boolean"
-            ? prog.strictMode
-            : (document.getElementById("examStrictModeSelect").value === "strict");
-
+          const strictMode = document.getElementById("examStrictModeSelect").value === "strict";
           activeExam.sessionId++;
-          const defaultSecs = normalized.length >= 180 ? 120 * 60 : Math.max(10 * 60, normalized.length * 45);
-          const secsLeft = (prog && Number(prog.secondsLeft) > 0) ? Number(prog.secondsLeft) : defaultSecs;
-          const secsTotal = (prog && Number(prog.secondsTotal) > 0) ? Number(prog.secondsTotal) : defaultSecs;
-
+          const secs = normalized.length >= 180 ? 120 * 60 : Math.max(10 * 60, normalized.length * 45);
           launchExamWorkspace({
             title: parsed.title || `Đề Nhập JSON (${normalized.length} câu)`,
             mode: "json_import",
-            difficulty: prog?.difficulty || "600-750",
-            topic: prog?.topic || "",
             strictMode,
             isFull200: normalized.length === 200,
             questions: normalized,
-            seconds: secsLeft,
-            secondsTotal: secsTotal
+            seconds: secs
           });
-
-          if (prog) {
-            activeExam.answers = prog.answers || {};
-            activeExam.eliminated = prog.eliminated || {};
-            activeExam.flags = Array.isArray(prog.flags) ? prog.flags : [];
-            activeExam.playCounts = prog.playCounts || {};
-            activeExam.questionTimes = prog.questionTimes || {};
-            activeExam.passageHighlights = prog.passageHighlights || {};
-            activeExam.currentIndex = Math.min(Math.max(0, Number(prog.currentIndex) || 0), normalized.length - 1);
-            renderActiveQuestion();
-            autoSaveDraftExam();
-          }
-
-          const restoredAns = prog ? Object.keys(prog.answers || {}).length : 0;
-          showToast(
-            restoredAns > 0
-              ? `Đã nạp ${normalized.length} câu & khôi phục ${restoredAns} câu đã làm!`
-              : `Đã nạp ${normalized.length} câu từ file JSON!`,
-            "📤"
-          );
+          showToast(`Đã nạp ${normalized.length} câu từ file JSON!`, "📤");
         } catch (err) {
           showToast(`Lỗi đọc file JSON: ${err.message}`, "❌");
         }
@@ -3167,7 +2779,10 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
       activeExam.secondsTotal = secondsTotal || seconds;
       activeExam.secondsLeft = (isFull200 && strictMode && seconds === 120 * 60) ? 45 * 60 : seconds;
       activeExam.matrixFilter = "all";
-      activeExam.showQuickHint = false;
+      activeExam.bgPaused = false;
+      activeExam.bgFailedBlocks = [];
+      activeExam.bgBlockErrors = {};
+      activeExam.bgRollingDone = !isFull200;
       updateRoomTimerLabel();
 
       document.getElementById("cbtLobbyScreen").classList.add("hidden");
@@ -3316,99 +2931,29 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
       autoSaveDraftExam();
     }
 
-    const TOEIC_QUICK_DICT = {
-      consecutive: { ipa: "/kənˈsek.jə.tɪv/", pos: "(adj)", meaning: "Liên tiếp (gốc gần 'sequence' = chuỗi)", exEn: "Sales grew for three consecutive quarters.", exVi: "Mẹo cụm: three consecutive days/years (3 ngày/năm liên tiếp)." },
-      perishable: { ipa: "/ˈper.ɪ.ʃə.bəl/", pos: "(adj)", meaning: "Dễ hư hỏng, mau thiu (thực phẩm)", exEn: "Perishable goods must be stored in refrigerated trucks.", exVi: "Mẹo gốc: perish (tàn/hỏng) → perishable food/goods (hàng dễ hỏng)." },
-      compulsory: { ipa: "/kəmˈpʌl.sər.i/", pos: "(adj)", meaning: "Bắt buộc (= mandatory / required)", exEn: "Attendance at the safety briefing is compulsory.", exVi: "Cặp đồng nghĩa ETS: compulsory = mandatory = required." },
-      sophisticated: { ipa: "/səˈfɪs.tɪ.keɪ.tɪd/", pos: "(adj)", meaning: "Tinh vi, hiện đại, sang trọng", exEn: "The firm upgraded to sophisticated accounting software.", exVi: "Mẹo cụm: sophisticated software/equipment (thiết bị tinh vi)." },
-      decisive: { ipa: "/dɪˈsaɪ.sɪv/", pos: "(adj)", meaning: "Quyết đoán, mang tính quyết định", exEn: "She played a decisive role in closing the deal.", exVi: "Gia đình từ: decide (v) → decisive (adj) → decisiveness (n)." },
-      decisiveness: { ipa: "/dɪˈsaɪ.sɪv.nəs/", pos: "(n)", meaning: "Sự quyết đoán", exEn: "Ms. Takahashi was praised for her decisiveness.", exVi: "Đuôi -ness luôn là Danh từ (sau her/his/their)." },
-      tentative: { ipa: "/ˈten.tə.tɪv/", pos: "(adj)", meaning: "Tạm thời, dự kiến (chưa chốt)", exEn: "We have set a tentative date for the product launch.", exVi: "Mẹo cụm: tentative schedule/plan (lịch trình dự kiến)." },
-      preliminary: { ipa: "/prɪˈlɪm.ə.ner.i/", pos: "(adj)", meaning: "Sơ bộ, ban đầu", exEn: "Preliminary results show a 15% increase in traffic.", exVi: "Mẹo cụm: preliminary report/findings (báo cáo sơ bộ)." },
-      unanimous: { ipa: "/juːˈnæn.ə.məs/", pos: "(adj)", meaning: "Nhất trí, đồng lòng 100%", exEn: "The board reached a unanimous decision.", exVi: "Mẹo gốc: uni- (một) → unanimous decision (quyết định nhất trí)." },
-      discrepancy: { ipa: "/dɪˈskrep.ən.si/", pos: "(n)", meaning: "Sự sai lệch, chênh lệch (số liệu)", exEn: "Please report any discrepancy on your invoice.", exVi: "Mẹo cụm: billing/budget discrepancy (sai lệch hóa đơn)." },
-      adjacent: { ipa: "/əˈdʒeɪ.sənt/", pos: "(adj)", meaning: "Liền kề, sát bên (= next to)", exEn: "Parking is available in the lot adjacent to the building.", exVi: "Luôn đi với giới từ: adjacent TO (sát bên)." },
-      eligible: { ipa: "/ˈel.ə.dʒə.bəl/", pos: "(adj)", meaning: "Đủ điều kiện, đủ tư cách", exEn: "Full-time staff are eligible for health benefits.", exVi: "Luôn đi với giới từ: eligible FOR (đủ điều kiện hưởng...)." },
-      subsequent: { ipa: "/ˈsʌb.sɪ.kwənt/", pos: "(adj)", meaning: "Tiếp theo, xảy ra sau đó", exEn: "Details will be shared in a subsequent email.", exVi: "Mẹo cụm: subsequent meetings/years (các cuộc họp sau đó)." },
-      substantial: { ipa: "/səbˈstæn.ʃəl/", pos: "(adj)", meaning: "Đáng kể, lớn (= significant)", exEn: "The renovation required a substantial investment.", exVi: "Mẹo cụm: substantial increase/discount (tăng/giảm đáng kể)." },
-      expedite: { ipa: "/ˈek.spə.daɪt/", pos: "(v)", meaning: "Đẩy nhanh tiến độ (= speed up)", exEn: "We can expedite shipping for an extra fee.", exVi: "Mẹo cụm: expedite delivery/the process (đẩy nhanh giao hàng)." },
-      fluctuate: { ipa: "/ˈflʌk.tʃu.eɪt/", pos: "(v)", meaning: "Dao động, lên xuống thất thường", exEn: "Fuel prices tend to fluctuate during winter.", exVi: "Mẹo cụm: prices/demand fluctuate (giá cả dao động)." },
-      obsolete: { ipa: "/ˌɑːb.səˈliːt/", pos: "(adj)", meaning: "Lỗi thời, lạc hậu (= outdated)", exEn: "The company replaced its obsolete computer systems.", exVi: "Cặp đồng nghĩa ETS: obsolete = outdated." },
-      proficient: { ipa: "/prəˈfɪʃ.ənt/", pos: "(adj)", meaning: "Thành thạo, giỏi (= skilled)", exEn: "Applicants must be proficient in spreadsheet software.", exVi: "Luôn đi với giới từ: proficient IN (thành thạo về...)." },
-      stringent: { ipa: "/ˈstrɪn.dʒənt/", pos: "(adj)", meaning: "Nghiêm ngặt, khắt khe (= strict)", exEn: "All products must pass stringent safety checks.", exVi: "Mẹo cụm: stringent regulations/standards (quy định nghiêm ngặt)." },
-      versatile: { ipa: "/ˈvɝː.sə.t̬əl/", pos: "(adj)", meaning: "Đa năng, linh hoạt", exEn: "This compact printer is a versatile office tool.", exVi: "Mẹo cụm: versatile software/space (linh hoạt, đa năng)." },
-      allocate: { ipa: "/ˈæl.ə.keɪt/", pos: "(v)", meaning: "Phân bổ (ngân sách, nguồn lực)", exEn: "Management will allocate more funds to R&D.", exVi: "Mẹo cụm: allocate funds/resources/budget." },
-      consolidate: { ipa: "/kənˈsɑːl.ə.deɪt/", pos: "(v)", meaning: "Hợp nhất, củng cố", exEn: "The firm plans to consolidate its two regional offices.", exVi: "Mẹo cụm: consolidate operations/departments." },
-      mitigate: { ipa: "/ˈmɪt̬.ə.ɡeɪt/", pos: "(v)", meaning: "Giảm thiểu, làm dịu (rủi ro)", exEn: "New policies were introduced to mitigate financial risk.", exVi: "Mẹo cụm: mitigate risks/impact (giảm thiểu rủi ro)." },
-      scrutinize: { ipa: "/ˈskruː.t̬ə.naɪz/", pos: "(v)", meaning: "Xem xét kỹ lưỡng, soi xét", exEn: "Auditors will scrutinize the quarterly expense records.", exVi: "Mẹo cụm: scrutinize contracts/reports." },
-      viable: { ipa: "/ˈvaɪ.ə.bəl/", pos: "(adj)", meaning: "Khả thi, có thể thực hiện được", exEn: "Solar power is now a viable alternative for factories.", exVi: "Mẹo cụm: viable option/alternative (phương án khả thi)." },
-      lucrative: { ipa: "/ˈluː.krə.tɪv/", pos: "(adj)", meaning: "Sinh lời cao, béo bở", exEn: "The agency signed a lucrative advertising contract.", exVi: "Mẹo cụm: lucrative market/contract (hợp đồng béo bở)." },
-      redundant: { ipa: "/rɪˈdʌn.dənt/", pos: "(adj)", meaning: "Dư thừa, không cần thiết", exEn: "Please remove any redundant steps from the workflow.", exVi: "Mẹo cụm: redundant information/tasks (thông tin dư thừa)." },
-      feasible: { ipa: "/ˈfiː.zə.bəl/", pos: "(adj)", meaning: "Khả thi (= viable / practical)", exEn: "Completing the bridge by June is not economically feasible.", exVi: "Mẹo cụm: financially/technically feasible." },
-      concise: { ipa: "/kənˈsaɪs/", pos: "(adj)", meaning: "Ngắn gọn, súc tích (= brief)", exEn: "Please keep your executive summary clear and concise.", exVi: "Mẹo cụm: clear and concise (rõ ràng, súc tích)." },
-      explicit: { ipa: "/ɪkˈsplɪs.ɪt/", pos: "(adj)", meaning: "Rõ ràng, cụ thể, minh bạch", exEn: "The manual provides explicit instructions for assembly.", exVi: "Mẹo cụm: explicit instructions/guidelines." },
-      imminent: { ipa: "/ˈɪm.ə.nənt/", pos: "(adj)", meaning: "Sắp xảy ra ngay lập tức", exEn: "An announcement about the merger is imminent.", exVi: "Mẹo cụm: imminent launch/change (sắp ra mắt)." },
-      unprecedented: { ipa: "/ʌnˈpres.ə.den.t̬ɪd/", pos: "(adj)", meaning: "Chưa từng có tiền lệ", exEn: "The store saw an unprecedented surge in online orders.", exVi: "Mẹo cụm: unprecedented growth/demand (tăng trưởng kỷ lục)." }
-    };
-
-    function addWordToCustomFlashcards(rawWord, contextSentence = "") {
-      const word = String(rawWord || "").trim();
-      if (!word) return false;
-      const low = word.toLowerCase();
+    function saveSelectedWordToFlashcard() {
+      const word = lastSelectedWordForFlashcard.trim();
+      if (!word) return;
       const deck = getAllVocabDeck();
-      if (deck.some((v) => v.word.toLowerCase() === low)) {
-        showToast(`"${word}" đã có sẵn trong Flashcard 3D!`, "ℹ️");
-        return false;
+      if (deck.some((v) => v.word.toLowerCase() === word.toLowerCase())) {
+        showToast(`"${word}" đã có trong bộ Flashcard!`, "ℹ️");
+        return;
       }
-
-      const dictHit = TOEIC_QUICK_DICT[low];
-      const newCard = dictHit
-        ? {
-            id: Date.now() + Math.floor(Math.random() * 1000),
-            topic: "custom",
-            topicName: "Từ tự lưu",
-            word,
-            ipa: dictHit.ipa,
-            pos: dictHit.pos,
-            meaning: dictHit.meaning,
-            exEn: contextSentence ? contextSentence.replace(/_{3,}/g, word) : dictHit.exEn,
-            exVi: dictHit.exVi
-          }
-        : {
-            id: Date.now() + Math.floor(Math.random() * 1000),
-            topic: "custom",
-            topicName: "Từ tự lưu",
-            word,
-            ipa: "(bấm AI điền phiên âm)",
-            pos: "(vocab)",
-            meaning: "Từ tự lưu từ đề thi — mở Tab Flashcard bấm '✨ AI điền nghĩa' để tạo cụm nhớ nhanh",
-            exEn: contextSentence ? contextSentence.replace(/_{3,}/g, word) : `Saved from ${activeExam.title}`,
-            exVi: "Tự lưu trong lúc luyện đề TOEIC."
-          };
-
+      const newCard = {
+        id: Date.now(),
+        topic: "custom",
+        topicName: "Từ tự lưu",
+        word,
+        ipa: "(từ bài đọc)",
+        pos: "(vocab)",
+        meaning: "Từ vựng lưu từ bài đọc TOEIC (bấm nghe phát âm để ôn)",
+        exEn: `Saved from ${activeExam.title}`,
+        exVi: "Tự lưu trong lúc luyện đọc hiểu Part 6–7."
+      };
       appState.customVocab = [...(appState.customVocab || []), newCard];
       persistAppState();
       renderVocabSection();
-      showToast(
-        dictHit
-          ? `Đã lưu "${word}" (${dictHit.meaning}) vào Flashcard 3D!`
-          : `Đã lưu "${word}" vào Flashcard 3D (Tab 3)!`,
-        "⭐"
-      );
-      return true;
-    }
-
-    function saveSelectedWordToFlashcard() {
-      addWordToCustomFlashcards(lastSelectedWordForFlashcard, "");
-    }
-
-    function saveOptionToFlashcard(qId, optIdx) {
-      const q = activeExam.questions.find((item) => item && item.id === qId);
-      if (!q || !q.options || !q.options[optIdx]) return;
-      const cleanWord = stripOptPrefix(q.options[optIdx]);
-      if (!cleanWord) return;
-      addWordToCustomFlashcards(cleanWord, q.part === 5 ? q.question : "");
-      renderActiveQuestion();
+      showToast(`Đã lưu "${word}" vào Tab Flashcard 3D!`, "⭐");
     }
 
     function clearPassageHighlights(groupKey) {
@@ -3418,36 +2963,19 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
       showToast("Đã xóa toàn bộ nét bôi vàng trên đoạn văn này", "🧹");
     }
 
-    function formatPassageHtml(text, activeId, highlights = [], autoKeywords = []) {
+    function formatPassageHtml(text, activeId, highlights = []) {
       if (!text) return "";
       let safe = escapeHtml(text);
 
-      // Single-pass combined regex sorted longest-first so words like "class" or "mark" never corrupt HTML tags
-      const userMap = new Set(
-        (Array.isArray(highlights) ? highlights : [])
+      // Single-pass combined regex sorted longest-first so words like "class" or "mark" never corrupt <mark class="toeic-hl">
+      if (Array.isArray(highlights) && highlights.length) {
+        const terms = [...new Set(highlights)]
           .filter((p) => typeof p === "string" && p.trim().length >= 2)
-          .map((p) => escapeHtml(p.trim()).toLowerCase())
-      );
-      const combinedTerms = [
-        ...(Array.isArray(highlights) ? highlights : []),
-        ...(Array.isArray(autoKeywords) ? autoKeywords : [])
-      ]
-        .filter((p) => typeof p === "string" && p.trim().length >= 2)
-        .map((p) => escapeHtml(p.trim()));
-
-      const uniqueTerms = [...new Set(combinedTerms)].sort((a, b) => b.length - a.length);
-      if (uniqueTerms.length) {
-        const escapedPattern = uniqueTerms
-          .map((p) => {
-            const esc = p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            return /^[A-Za-z0-9]+$/.test(p) ? `\\b${esc}\\b` : esc;
-          })
-          .join("|");
-        safe = safe.replace(new RegExp(`(${escapedPattern})`, "gi"), (match) => {
-          return userMap.has(match.toLowerCase())
-            ? `<mark class="toeic-hl">${match}</mark>`
-            : `<span class="toeic-kw-passage">${match}</span>`;
-        });
+          .sort((a, b) => b.length - a.length)
+          .map((p) => escapeHtml(p.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        if (terms.length) {
+          safe = safe.replace(new RegExp(`(${terms.join("|")})`, "gi"), `<mark class="toeic-hl">$1</mark>`);
+        }
       }
 
       // Highlight Part 6 blanks [131] or Part 7 insertion slots [1]..[4]
@@ -3563,27 +3091,17 @@ Tạo đúng 15 câu TOEIC (id 1..15) chuyên biệt khoét sâu: [${focus}] tr�
         let visionKeys = null;
         if (anchorQ.part === 1) {
           visionKeys = pickRandomSceneKeys(1);
-          prompt = `Độ khó: ${activeExam.difficulty}.
-${getDifficultyCalibrationGuide(activeExam.difficulty, "part12")}
-Tạo lại 1 câu Part 1 (id ${anchorQ.id}) mới hoàn toàn dùng sceneKey "${visionKeys[0]}", audioScript "(A)... (B)... (C)... (D)..." khớp 100% ảnh thật, options ["(A)","(B)","(C)","(D)"].`;
+          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 câu Part 1 (id ${anchorQ.id}) mới hoàn toàn dùng sceneKey "${visionKeys[0]}", audioScript "(A)... (B)... (C)... (D)..." khớp 100% ảnh thật, options ["(A)","(B)","(C)","(D)"].`;
         } else if (anchorQ.part === 2) {
-          prompt = `Độ khó: ${activeExam.difficulty}.
-${getDifficultyCalibrationGuide(activeExam.difficulty, "part12")}
-Tạo lại 1 câu Part 2 (id ${anchorQ.id}) mới hoàn toàn đúng mức độ khó đã chọn, audioScript phân vai Man:/Woman:, options ["(A)","(B)","(C)"].`;
+          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 câu Part 2 (id ${anchorQ.id}) mới hoàn toàn (ưu tiên câu trả lời gián tiếp & bẫy đồng âm), audioScript phân vai Man:/Woman:, options ["(A)","(B)","(C)"].`;
         } else if (anchorQ.part === 5) {
-          prompt = `Độ khó: ${activeExam.difficulty}.
-${getDifficultyCalibrationGuide(activeExam.difficulty, "part5")}
-Tạo lại 1 câu Part 5 (id ${anchorQ.id}) mới chuẩn ETS với đúng 1 đáp án đúng duy nhất và giải thích chi tiết.`;
+          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 câu Part 5 (id ${anchorQ.id}) mới chuẩn ETS với đúng 1 đáp án đúng duy nhất và giải thích chi tiết.`;
         } else if (anchorQ.part === 3 || anchorQ.part === 4) {
           const wantGraphic = Boolean(anchorQ.visualGraphic);
-          prompt = `Độ khó: ${activeExam.difficulty}.
-${getDifficultyCalibrationGuide(activeExam.difficulty, "part34")}
-Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups"${wantGraphic ? ' kèm "visualGraphic" bảng biểu và câu hỏi "Look at the graphic..."' : ''}.`;
+          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups"${wantGraphic ? ' kèm "visualGraphic" bảng biểu và câu hỏi "Look at the graphic..."' : ''}.`;
         } else {
           const docCount = Math.max(1, (anchorQ.passages || []).length);
-          prompt = `Độ khó: ${activeExam.difficulty}.
-${getDifficultyCalibrationGuide(activeExam.difficulty, "part67")}
-Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups" với đúng ${docCount} văn bản trong mảng "passages" chuẩn ETS.`;
+          prompt = `Độ khó: ${activeExam.difficulty}. Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu (id ${ids[0]}..${ids[ids.length - 1]}) trả về dạng "groups" với đúng ${docCount} văn bản trong mảng "passages" chuẩn ETS.`;
         }
 
         const parsed = await callAiModelForJson(prompt, { visionSceneKeys: visionKeys, retries: 1 });
@@ -3631,11 +3149,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
       activeExam.playCounts[playKey] = played + 1;
       renderActiveQuestion();
 
-      const groupQuestions = (q.groupId && (q.part === 3 || q.part === 4))
-        ? activeExam.questions.filter((item) => item && item.groupId === q.groupId)
-        : [q];
-      const audioMeta = buildQuestionAudioMeta(q, groupQuestions);
-
       speakDialogueScript(
         q.audioScript,
         () => {
@@ -3655,8 +3168,7 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
         (pct) => {
           const bar = document.getElementById("audioProgressFill");
           if (bar) bar.style.width = `${pct}%`;
-        },
-        audioMeta
+        }
       );
     }
 
@@ -3692,7 +3204,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
               <button type="button" onclick="stopAudioPlayback()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold px-2.5 py-2 rounded-xl" title="Dừng hẳn">⏹</button>
             </div>
           </div>
-          <div id="audioStageLabel" class="hidden text-[11px] font-bold text-iig-royal dark:text-blue-300 bg-white/80 dark:bg-slate-900/70 border border-blue-200 dark:border-blue-800 px-2.5 py-1 rounded-lg"></div>
           <div id="strictAutoPlayNotice" class="hidden text-[11px] font-extrabold text-amber-700 dark:text-amber-300 bg-amber-100/80 dark:bg-amber-950/70 px-2.5 py-1 rounded-lg"></div>
           <div class="w-full h-1.5 bg-blue-200 dark:bg-blue-900 rounded-full overflow-hidden">
             <div id="audioProgressFill" class="h-full bg-iig-royal transition-all duration-300" style="width: 0%"></div>
@@ -3741,22 +3252,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
                   <span class="text-xs sm:text-sm">${escapeHtml(opt)}</span>
                 </div>
 
-                ${q.part >= 5 && !activeExam.strictMode ? (() => {
-                  const optWord = stripOptPrefix(opt);
-                  const isSaved = optWord && getAllVocabDeck().some((v) => v.word.toLowerCase() === optWord.toLowerCase());
-                  return `
-                    <button type="button" onclick="saveOptionToFlashcard(${q.id}, ${idx})"
-                      title="${isSaved ? 'Đã lưu vào Flashcard 3D' : 'Lưu từ này vào Flashcard 3D để ôn lại'}"
-                      class="w-8 h-8 rounded-xl border text-xs font-extrabold transition shrink-0 ${
-                        isSaved
-                          ? 'bg-amber-400 text-slate-950 border-amber-400'
-                          : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500 hover:text-amber-500 hover:border-amber-400'
-                      }">
-                      ${isSaved ? '★' : '☆'}
-                    </button>
-                  `;
-                })() : ""}
-
                 <button type="button" onclick="toggleEliminateOption(${q.id}, ${idx})"
                   title="Gạch bỏ / Khôi phục phương án loại trừ"
                   class="w-8 h-8 rounded-xl border text-xs font-extrabold transition shrink-0 ${
@@ -3802,448 +3297,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
       renderActiveQuestion();
     }
 
-    // =========================================================================
-    // 8B. SMART FAST-SOLVE KEYWORD X-RAY ENGINE (PART 1–7, OFFLINE 0 TOKEN)
-    // =========================================================================
-    const TOEIC_STOPWORDS = new Set([
-      "the","and","for","that","this","with","from","have","will","been","were","what","when","where",
-      "which","while","about","into","your","their","there","they","them","would","could","should",
-      "does","did","are","was","has","had","not","but","can","all","any","one","two","out","who",
-      "why","how","most","more","some","such","than","then","also","only","very","just","like","says",
-      "said","mean","writing","speaker","speakers","man","woman","following","according","based","both",
-      "passage","passages","document","documents","choose","best","answer","blank","position","option"
-    ]);
-
-    function toggleQuickHintMode() {
-      if (activeExam.strictMode) {
-        showToast("Chế độ Thi Thật IIG khóa nút Bí quyết giải nhanh!", "🔒");
-        return;
-      }
-      activeExam.showQuickHint = !activeExam.showQuickHint;
-      renderActiveQuestion();
-      if (activeExam.showQuickHint) {
-        showToast("Đã bật Bí quyết giải nhanh & tô sáng từ khóa mấu chốt!", "💡");
-      }
-    }
-
-    function highlightTermsInText(rawText, terms = []) {
-      const safe = escapeHtml(rawText || "");
-      const cleanTerms = [...new Set(
-        (terms || []).filter((t) => typeof t === "string" && t.trim().length >= 2)
-      )].sort((a, b) => b.length - a.length);
-      if (!cleanTerms.length) return safe;
-      const pattern = cleanTerms
-        .map((t) => {
-          const esc = escapeHtml(t.trim()).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          return /^[A-Za-z0-9]+$/.test(t.trim()) ? `\\b${esc}\\b` : esc;
-        })
-        .join("|");
-      return safe.replace(new RegExp(`(${pattern})`, "gi"), `<span class="toeic-kw">$1</span>`);
-    }
-
-    function extractContentKeywords(str, maxCount = 5) {
-      const matches = String(str || "").match(/[A-Za-z0-9'-]+/g) || [];
-      const seen = new Set();
-      const out = [];
-      for (const w of matches) {
-        const clean = w.replace(/^'+|'+$/g, "");
-        const low = clean.toLowerCase();
-        if (clean.length < 3 || TOEIC_STOPWORDS.has(low) || seen.has(low)) continue;
-        seen.add(low);
-        out.push(clean);
-        if (out.length >= maxCount) break;
-      }
-      return out;
-    }
-
-    function stripOptPrefix(opt) {
-      return String(opt || "").replace(/^\([A-D]\)\s*/i, "").trim();
-    }
-
-    function buildSpoilerFreeClue(q) {
-      const raw = String(q?.explanation || "").trim();
-      if (!raw || raw.length < 12) return "";
-      let masked = raw;
-
-      // Remove explicit answer letters like (A), (B), (C), (D) and trailing "→ (A) ..." conclusions
-      masked = masked.replace(/→\s*\(?[A-D]\)?[^.!?;\n]*/gi, "→ [bạn tự chọn phương án khớp]");
-      masked = masked.replace(/\([A-D]\)/g, "(?)");
-      masked = masked.replace(/\b(?:đáp án|chọn)\s+[A-D]\b/gi, "chọn [?]");
-
-      // Mask the exact winning option text so we never spoil the answer
-      const winOpt = q?.options?.[q?.correctIndex];
-      const winText = stripOptPrefix(winOpt);
-      if (winText && winText.length >= 2) {
-        const escWin = winText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        masked = masked.replace(new RegExp(`\\b${escWin}\\b`, "gi"), "[___]");
-      }
-      return masked.replace(/\s{2,}/g, " ").trim();
-    }
-
-    function classifyWordMorphology(word) {
-      const w = String(word || "").toLowerCase().trim();
-      if (!w || w.includes(" ")) return "";
-      if (/ly$/.test(w) && w.length > 4) return "Trạng từ (-ly)";
-      if (/(tion|sion|ment|ness|ity|ance|ence|ship|ism|ist|er|or)$/.test(w) && w.length > 4) return "Danh từ";
-      if (/(ive|ous|ful|less|able|ible|al|ic|ary|ory)$/.test(w) && w.length > 4) return "Tính từ";
-      if (/ing$/.test(w) && w.length > 4) return "V-ing (Chủ động / Danh động từ)";
-      if (/ed$/.test(w) && w.length > 3) return "V-ed / V3 (Quá khứ / Bị động)";
-      return "Động từ gốc / Danh từ";
-    }
-
-    function analyzeGrammarAroundBlank(beforeText, afterText, options, q = null) {
-      const bTokens = (beforeText.match(/[A-Za-z0-9'-]+/g) || []);
-      const aTokens = (afterText.match(/[A-Za-z0-9'-]+/g) || []);
-      const prev1 = (bTokens[bTokens.length - 1] || "").toLowerCase();
-      const prev2 = (bTokens[bTokens.length - 2] || "").toLowerCase();
-      const next1 = (aTokens[0] || "").toLowerCase();
-      const next2 = (aTokens[1] || "").toLowerCase();
-      const prevPair = prev2 ? `${bTokens[bTokens.length - 2]} ${bTokens[bTokens.length - 1]}` : (bTokens[bTokens.length - 1] || "");
-      const nextPair = next2 ? `${aTokens[0]} ${aTokens[1]}` : (aTokens[0] || "");
-
-      const optWords = (options || []).map(stripOptPrefix);
-      const lowerOpts = optWords.map((w) => w.toLowerCase());
-      const firstWords = lowerOpts.map((w) => w.split(/\s+/)[0] || "");
-
-      let isWordForm = false;
-      if (firstWords.length >= 3 && firstWords[0].length >= 4) {
-        const prefix4 = firstWords[0].slice(0, 4);
-        const matchCnt = firstWords.filter((w) => w.startsWith(prefix4)).length;
-        if (matchCnt >= 3) isWordForm = true;
-      }
-
-      const isPronounSet = lowerOpts.filter((w) => /^(he|him|his|himself|she|her|hers|herself|they|them|their|theirs|themselves|we|us|our|ours|ourselves|it|its|itself|you|your|yours|yourself)$/.test(w)).length >= 3;
-      const isRelativeSet = lowerOpts.filter((w) => /^(who|whom|whose|which|that|where|when|what)$/.test(w)).length >= 3;
-      const isPrepConjSet = lowerOpts.filter((w) => /^(although|though|even though|despite|in spite of|because|because of|due to|since|while|during|unless|until|whereas|following|regarding|before|after|between|among)$/.test(w)).length >= 3;
-
-      const possessives = new Set(["my","your","his","her","its","our","their"]);
-      const articles = new Set(["a","an","the"]);
-      const preps = new Set(["in","on","at","for","to","of","with","by","from","about","after","before","during","under","over","through","between","among","into","without","against"]);
-      const beVerbs = new Set(["be","is","are","was","were","been","being"]);
-      const modals = new Set(["will","would","can","could","should","must","may","might","shall"]);
-
-      const hasEdOpt = lowerOpts.some((w) => /ed$/.test(w));
-      const hasIngOpt = lowerOpts.some((w) => /ing$/.test(w));
-      const hasLyOpt = lowerOpts.some((w) => /ly$/.test(w));
-      const beforeHasVerb = /\b(is|are|was|were|has|have|had|will|would|can|could|should|must|made|makes|make|tests|test|tested|uses|use|used|produces|produce|produced|shipped|ships|received|reviewed|designed|requires|require|required|ordered|offers|offer|offered|provides|provide|provided|installed|sells|sold|bought)\b/i.test(beforeText);
-      const afterHasVerb = /\b(is|are|was|were|has|have|had|will|would|can|could|should|must|be|been|require|requires|need|needs|must|include|includes|meet|meets|exceed|exceeds)\b/i.test(afterText);
-
-      const anchorKeywords = [];
-      if (prevPair) anchorKeywords.push(prevPair);
-      if (next1) anchorKeywords.push(aTokens[0]);
-
-      let tag = "Từ vựng / Ngữ cảnh";
-      let bullets = [];
-
-      if (isPronounSet) {
-        tag = "Đại từ & Tính từ sở hữu";
-        if (prev1 === "by" && !next1) {
-          bullets.push(`Thấy "${prev1} _______" ở cuối câu → chọn Đại từ phản thân (-self / -selves).`);
-        } else if (next1 && !preps.has(next1)) {
-          bullets.push(`Ngay sau chỗ trống là danh từ/cụm danh từ ("${nextPair}") → cần Tính từ sở hữu (their, his, her, its, our).`);
-        } else {
-          bullets.push(`Xét vai trò chỗ trống: làm chủ ngữ (they/he/she), tân ngữ sau động từ/giới từ (them/him/her), hay sở hữu độc lập (theirs/ours).`);
-        }
-      } else if (isRelativeSet) {
-        tag = "Mệnh đề quan hệ (Who/Which/Whose)";
-        bullets.push(`Danh từ ngay trước chỗ trống ("${prevPair}") chỉ NGƯỜI hay VẬT? Sau chỗ trống ("${aTokens[0] || ""}") là Động từ (→ who/which) hay Danh từ (→ whose)?`);
-      } else if (isPrepConjSet) {
-        tag = "Giới từ vs. Liên từ";
-        bullets.push(`Nhìn vế sau chỗ trống ("${nextPair}..."): chỉ có Cụm Danh từ/V-ing → chọn GIỚI TỪ (Despite, Because of, Due to, During); có đầy đủ Chủ ngữ + Động từ (S + V) → chọn LIÊN TỪ (Although, Because, While, Unless).`);
-      } else if (isWordForm) {
-        tag = "Từ loại / Dạng động từ (Giải trong 5 giây)";
-        if (possessives.has(prev1) && (preps.has(next1) || !next1)) {
-          bullets.push(`Sau tính từ sở hữu ("${bTokens[bTokens.length - 1]}") và trước giới từ/cuối câu ("${aTokens[0] || "cuối câu"}") → CHẮC CHẮN cần Danh từ (Noun: -ness, -tion, -ment, -ity, -ance, -ence).`);
-        } else if (articles.has(prev1) && (preps.has(next1) || !next1)) {
-          bullets.push(`Sau mạo từ ("${bTokens[bTokens.length - 1]}") và trước giới từ ("${aTokens[0] || "cuối câu"}") → cần Danh từ (Noun).`);
-        } else if ((articles.has(prev1) || possessives.has(prev1)) && next1 && !preps.has(next1)) {
-          bullets.push(`Đứng giữa "${bTokens[bTokens.length - 1]}" và danh từ "${aTokens[0]}" → cần Tính từ (Adj: -ive, -al, -able, -ous, -ed/-ing) bổ nghĩa cho danh từ phía sau.`);
-        } else if (beVerbs.has(prev1) && (preps.has(next1) || !next1)) {
-          bullets.push(`Cấu trúc "${prevPair} _______ ${aTokens[0] || ""}" không có tân ngữ trực tiếp phía sau → ưu tiên Bị động (V3/ed) hoặc Tính từ.`);
-        } else if (beVerbs.has(prev1) && next1) {
-          bullets.push(`Đứng giữa to-be ("${bTokens[bTokens.length - 1]}") và "${aTokens[0]}" (tính từ / V3-ed) → cần Trạng từ (-ly) bổ nghĩa.`);
-        } else if (modals.has(prev1)) {
-          bullets.push(`Sau động từ khuyết thiếu ("${bTokens[bTokens.length - 1]}") → cần Động từ nguyên mẫu (V-inf), hoặc Trạng từ (-ly) nếu sau chỗ trống đã có V-inf.`);
-        } else if (preps.has(prev1) && (preps.has(next1) || !next1)) {
-          bullets.push(`Sau giới từ ("${bTokens[bTokens.length - 1]}") → cần Danh từ (Noun) hoặc V-ing.`);
-        } else if (preps.has(next1) && hasEdOpt && hasIngOpt && afterHasVerb) {
-          tag = "Rút gọn mệnh đề quan hệ (Participle)";
-          bullets.push(`Câu đã có động từ chính ở vế sau + chỗ trống đứng ngay sau danh từ ("${prevPair}") và trước giới từ ("${aTokens[0]}") → KHÔNG có tân ngữ phía sau, ưu tiên rút gọn Bị động (V3/ed).`);
-        } else if (preps.has(next1) && beforeHasVerb && hasLyOpt) {
-          tag = "Trạng từ bổ nghĩa động từ (Adverb)";
-          bullets.push(`Vế trước đã đủ Chủ ngữ + Động từ + Tân ngữ ("${prevPair}"), ngay sau là giới từ ("${aTokens[0]}") → vị trí này cần Trạng từ (-ly) để bổ nghĩa cho động từ trước đó.`);
-        } else if (preps.has(next1) && !beforeHasVerb && !afterHasVerb && !hasLyOpt) {
-          tag = "Chia Động Từ Chính (Main Verb)";
-          bullets.push(`Cả câu chưa có động từ chính! Chủ ngữ là "${prevPair}" → chọn Động từ đã chia thì (không chọn V-ing/to-V đứng một mình).`);
-        } else if (preps.has(next1) && hasLyOpt) {
-          tag = "Xét Trạng từ (-ly) / Từ loại sau Tân ngữ";
-          bullets.push(`Chỗ trống đứng sau cụm danh từ ("${prevPair}") và trước giới từ ("${aTokens[0]}"): nếu vế trước đã đủ Chủ ngữ + Động từ + Tân ngữ → chọn Trạng từ (-ly) bổ nghĩa cho động từ.`);
-        } else if (preps.has(next1) && (hasEdOpt || hasIngOpt)) {
-          bullets.push(`Trước chỗ trống là cụm danh từ ("${prevPair}"), ngay sau là giới từ ("${aTokens[0]}"): kiểm tra xem câu đã có động từ chính chưa — nếu rồi thì chọn rút gọn Bị động (V3/ed), nếu chưa thì chia Động từ chính.`);
-        }
-
-        // Also show crisp morphology breakdown of the 4 options so user sees the part-of-speech instantly
-        const morphList = optWords.map((w, i) => `${["(A)","(B)","(C)","(D)"][i]} ${classifyWordMorphology(w)}`).filter((x) => !x.endsWith(" "));
-        if (morphList.length) {
-          bullets.push(`Phân loại nhanh 4 đuôi từ: ${morphList.join(" • ")}.`);
-        }
-      } else {
-        const avgLen = optWords.reduce((s, w) => s + w.split(/\s+/).length, 0) / Math.max(1, optWords.length);
-        if (avgLen >= 5) {
-          tag = "Điền cả câu (Sentence Insertion)";
-          bullets.push("Đọc câu ngay TRƯỚC và ngay SAU chỗ trống; tìm đại từ nối (This, These, Such, However, Therefore) khớp trực tiếp với ý vừa nêu.");
-        } else {
-          const ctxKws = [...extractContentKeywords(beforeText.slice(-55), 2), ...extractContentKeywords(afterText.slice(0, 55), 2)];
-          anchorKeywords.push(...ctxKws);
-          bullets.push(`Câu Từ vựng ngữ cảnh: ghép nghĩa từng phương án vào đúng cụm "${prevPair} _______ ${nextPair}" thay vì dịch lan man cả câu.`);
-        }
-      }
-
-      // Append spoiler-free exact clue derived from this question's own explanation!
-      const exactClue = buildSpoilerFreeClue(q);
-      if (exactClue) {
-        bullets.push(`🎯 Manh mối riêng của câu này (đã che đáp án): ${exactClue}`);
-      }
-
-      return { tag, bullets, anchorKeywords: [...new Set(anchorKeywords.filter(Boolean))] };
-    }
-
-    function analyzeFastSolveHint(q, groupItems = []) {
-      if (!q) return null;
-      const part = Number(q.part);
-      const exactClue = buildSpoilerFreeClue(q);
-
-      // PART 1: Photographs
-      if (part === 1) {
-        const scene = PART1_SCENES[q.sceneKey];
-        const caption = (q.sceneCaptionVi || scene?.captionVi || "").toLowerCase();
-        const hasPeople = /(người|đồng nghiệp|nhân viên|hành khách|kỹ sư|công nhân|thuyết trình|ngồi|đứng|đi)/.test(caption);
-        const script = String(q.audioScript || "");
-        const verbs = [...new Set((script.match(/\b[a-z]+(?:ing|ed)\b/gi) || []).filter((w) => w.length > 4 && !/^(marked|building|morning|during)$/i.test(w)))].slice(0, 6);
-        return {
-          badge: "Bí quyết Part 1 — Soi Tranh & Bắt Động Từ",
-          chips: verbs.length ? verbs : ["Chủ ngữ", "Động từ V-ing", "Trạng thái bị động"],
-          questionKeywords: [],
-          passageKeywords: [],
-          bullets: [
-            hasPeople
-              ? "Tranh CÓ NGƯỜI: Nghe đúng Chủ ngữ (a man / a woman / some people) + động từ V-ing đang diễn ra (tay cầm gì, mắt nhìn đâu)."
-              : "Tranh KHÔNG CÓ NGƯỜI (cảnh/đồ vật): Loại ngay câu có 'being + V3/ed'; chọn câu chỉ trạng thái (have been + V3/ed, are arranged/stacked/parked).",
-            verbs.length
-              ? `Từ khóa hành động/trạng thái xuất hiện trong băng (chưa theo thứ tự): ${verbs.join(", ")}.`
-              : "Nghe kỹ giới từ vị trí (on, next to, in front of, along) để loại câu sai vị trí."
-          ]
-        };
-      }
-
-      // PART 2: Question-Response
-      if (part === 2) {
-        const script = String(q.audioScript || "");
-        const beforeA = script.split(/\(A\)/i)[0] || "";
-        const qLine = beforeA.replace(/^(?:Man|Woman|Speaker\s*[A-C])\s*:\s*/i, "").trim();
-        const first3 = (qLine.match(/[A-Za-z'-]+/g) || []).slice(0, 3).join(" ");
-        const lowQ = qLine.toLowerCase();
-
-        let qType = "Câu hỏi giao tiếp / Trần thuật";
-        let strategy = "Nghe ý chính cả câu hỏi; đáp án đúng thường là lời phản hồi tự nhiên hoặc câu trả lời gián tiếp.";
-        if (/^when\b/.test(lowQ)) {
-          qType = "Câu hỏi WHEN (Thời gian)";
-          strategy = "Bắt mốc thời gian (tomorrow, Friday, at 3 PM, by next week, until...) hoặc câu gián tiếp ('Ask...', 'It hasn't been finalized').";
-        } else if (/^where\b/.test(lowQ)) {
-          qType = "Câu hỏi WHERE (Địa điểm)";
-          strategy = "Bắt giới từ nơi chốn (in, on, at, next to, on the third floor) hoặc chỉ sang người khác biết.";
-        } else if (/^who\b/.test(lowQ)) {
-          qType = "Câu hỏi WHO (Người / Phòng ban)";
-          strategy = "Bắt tên riêng (Mr./Ms. ...), chức vụ (manager, supervisor) hoặc phòng ban (HR, accounting, IT).";
-        } else if (/^why\b/.test(lowQ)) {
-          qType = "Câu hỏi WHY (Lý do)";
-          strategy = "Không nhất thiết có 'Because' — để ý cụm 'To + V', 'Due to...', hoặc lý do trực tiếp.";
-        } else if (/^how\s+(long|much|many|often|far)\b/.test(lowQ)) {
-          qType = `Câu hỏi ${first3.toUpperCase()}`;
-          strategy = "Nghe số lượng, thời lượng, giá tiền hoặc tần suất khớp đúng với từ để hỏi.";
-        } else if (/^(shouldn't|don't|didn't|isn't|aren't|haven't|won't|can't)\b/.test(lowQ) || /,\s*(isn't|aren't|don't|didn't|won't|haven't|can't)\s+\w+\?$/.test(lowQ)) {
-          qType = "Câu hỏi Phủ định / Câu hỏi Đuôi";
-          strategy = "Thường mang nghĩa đề xuất/xác nhận → hay đáp bằng 'Good idea', 'Actually...', 'Yes, let's...'.";
-        } else if (/\bor\b/.test(lowQ)) {
-          qType = "Câu hỏi Lựa chọn (A or B)";
-          strategy = "LOẠI ngay đáp án có Yes/No! Chọn 1 trong 2 phương án, 'Either/Neither', hoặc lựa chọn thứ 3.";
-        } else if (/^(do|does|did|is|are|was|were|have|has|will|would|can|could|may)\b/.test(lowQ)) {
-          qType = "Câu hỏi Yes / No";
-          strategy = "Bắt đầu bằng Yes/No/Sure/Of course hoặc trả lời gián tiếp không cần Yes/No.";
-        }
-
-        const optPart = script.slice(beforeA.length);
-        const qWords = extractContentKeywords(qLine, 8);
-        const traps = qWords.filter((w) => new RegExp(`\\b${w.slice(0, Math.max(4, w.length - 1))}`, "i").test(optPart));
-
-        return {
-          badge: `Bí quyết Part 2 — ${qType}`,
-          chips: [first3 || "3 từ đầu", ...(traps.length ? traps.map((t) => `⚠️ Bẫy lặp: ${t}`) : ["Cảnh giác bẫy lặp từ"])],
-          questionKeywords: [],
-          passageKeywords: [],
-          bullets: [
-            `Trọng tâm 3 từ đầu: "${first3 || "..."}" → ${strategy}`,
-            traps.length
-              ? `⚠️ Cảnh giác bẫy lặp từ ETS: từ "${traps.join(", ")}" lặp lại trong phương án nhiễu — đừng chọn chỉ vì nghe quen tai!`
-              : "Luôn để ý đáp án gián tiếp (I'm not sure / Ask... / Let me check) — chiếm ~40% câu khó Part 2."
-          ]
-        };
-      }
-
-      // PART 3 & PART 4: Conversations & Talks
-      if (part === 3 || part === 4) {
-        const items = groupItems.length ? groupItems.map((g) => g.q) : [q];
-        const allQKeywords = [];
-        const perQBullets = items.map((itemQ) => {
-          const qt = String(itemQ.question || "");
-          const low = qt.toLowerCase();
-          const kws = extractContentKeywords(qt, 4);
-          allQKeywords.push(...kws);
-
-          let cue = "Bắt từ khóa chính & cách diễn đạt tương đương (paraphrase).";
-          if (/look at the graphic|chart|table|map|schedule|list/.test(low)) {
-            cue = "Câu BẢNG BIỂU: Nhìn trước các cột trong bảng; đáp án nằm ở cột KHÔNG được đọc trực tiếp trong Audio.";
-          } else if (/mainly discussing|main purpose|topic|mostly about/.test(low)) {
-            cue = "Câu CHỦ ĐỀ: Nghe thật kỹ 2–3 câu ĐẦU TIÊN của băng.";
-          } else if (/mean when|imply/.test(low)) {
-            cue = "Câu HÀM Ý: Đợi đúng câu trích dẫn và nghe ngữ cảnh ngay trước/sau câu đó.";
-          } else if (/do next|will the (man|woman)|probably do/.test(low)) {
-            cue = "Câu HÀNH ĐỘNG TIẾP THEO: Thường rơi vào 2–3 câu CUỐI của đoạn hội thoại.";
-          } else if (/woman/.test(low)) {
-            cue = "Chú ý lời NGƯỜI NỮ (Woman) — loại thông tin do người nam nói.";
-          } else if (/\bman\b/.test(low)) {
-            cue = "Chú ý lời NGƯỜI NAM (Man) — loại thông tin do người nữ nói.";
-          }
-          return `Câu ${itemQ.id} (${kws.slice(0, 3).join(", ")}): ${cue}`;
-        });
-
-        return {
-          badge: `Bí quyết Part ${part} — Skimming Từ Khóa Trước Khi Nghe`,
-          chips: [...new Set(allQKeywords)].slice(0, 7),
-          questionKeywords: [...new Set(allQKeywords)],
-          passageKeywords: [],
-          bullets: perQBullets
-        };
-      }
-
-      // PART 5: Incomplete Sentences
-      if (part === 5) {
-        const qText = String(q.question || "");
-        const parts = qText.split(/_{3,}/);
-        const before = parts[0] || "";
-        const after = parts[1] || "";
-        const res = analyzeGrammarAroundBlank(before, after, q.options, q);
-        return {
-          badge: `Bí quyết Part 5 — ${res.tag}`,
-          chips: res.anchorKeywords.length ? res.anchorKeywords : ["Trước & sau chỗ trống"],
-          questionKeywords: res.anchorKeywords,
-          passageKeywords: [],
-          bullets: res.bullets
-        };
-      }
-
-      // PART 6: Text Completion
-      if (part === 6) {
-        const anchorQ = groupItems[0]?.q || q;
-        const passageText = (anchorQ.passages || q.passages || [])[0]?.content || "";
-        const marker = `[${q.id}]`;
-        const pos = passageText.indexOf(marker);
-        const before = pos >= 0 ? passageText.slice(Math.max(0, pos - 80), pos) : "";
-        const after = pos >= 0 ? passageText.slice(pos + marker.length, pos + marker.length + 80) : "";
-        const res = analyzeGrammarAroundBlank(before, after, q.options, q);
-        return {
-          badge: `Bí quyết Part 6 (Vị trí [${q.id}]) — ${res.tag}`,
-          chips: res.anchorKeywords.length ? res.anchorKeywords : [`Vị trí [${q.id}]`],
-          questionKeywords: [`[${q.id}]`],
-          passageKeywords: res.anchorKeywords,
-          bullets: res.bullets
-        };
-      }
-
-      // PART 7: Reading Comprehension
-      const qt = String(q.question || "");
-      const low = qt.toLowerCase();
-      const qKws = extractContentKeywords(qt, 5);
-      const anchorQ = groupItems[0]?.q || q;
-      const passages = anchorQ.passages || q.passages || [];
-
-      const quoted = [...qt.matchAll(/["']([^"']{2,40})["']/g)].map((m) => m[1]);
-      // Also pull non-answer clue words from explanation to highlight exact evidence in passage!
-      const expQuotes = [...String(q.explanation || "").matchAll(/["']([^"']{4,50})["']/g)].map((m) => m[1]);
-      const searchPool = [...new Set([...quoted, ...qKws, ...extractContentKeywords(expQuotes.join(" "), 4)])];
-      const matchedPassageKws = [];
-      const tabHits = [];
-
-      passages.forEach((p) => {
-        const content = String(p.content || "");
-        let hits = 0;
-        searchPool.forEach((kw) => {
-          const stem = kw.length > 5 ? kw.slice(0, kw.length - 1) : kw;
-          const m = content.match(new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[A-Za-z0-9'-]*\\b`, "i"));
-          if (m) {
-            hits++;
-            matchedPassageKws.push(m[0]);
-          }
-        });
-        if (hits > 0) tabHits.push(`${p.label} (${hits} từ khớp)`);
-      });
-
-      let p7Type = "Đọc quét từ khóa (Scanning)";
-      let p7Tip = "Dùng các từ khóa đã bôi màu xanh trong bài đọc để định vị đúng câu chứa thông tin, rồi so paraphrase với 4 đáp án.";
-      if (/\bnot\b|\bexcept\b/.test(low)) {
-        p7Type = "Câu hỏi NOT / EXCEPT";
-        p7Tip = "Đọc 4 đáp án trước → dò loại trừ 3 đáp án CÓ xuất hiện trong bài (dạng này nên làm sau cùng trong nhóm).";
-      } else if (/closest in meaning/.test(low)) {
-        p7Type = "Từ đồng nghĩa trong ngữ cảnh";
-        p7Tip = "Tìm đúng từ trong ngoặc kép trên bài đọc, đọc trọn 1 câu chứa nó rồi thay thử từng đáp án vào xem hợp nghĩa nhất.";
-      } else if (/purpose|why was .* written|mainly about/.test(low)) {
-        p7Type = "Câu hỏi Mục đích chính";
-        p7Tip = "Đọc ngay dòng Subject / Tiêu đề + 2 câu đầu tiên của đoạn 1 (không cần đọc hết cả bài).";
-      } else if (/both|all three|cross|based on/.test(low) || passages.length > 1) {
-        p7Type = passages.length > 1 ? "Liên kết đa văn bản (Double/Triple)" : "Đọc quét chi tiết";
-        p7Tip = tabHits.length
-          ? `Manh mối xuất hiện ở: ${tabHits.join(" • ")}. Đối chiếu ngày tháng, tên riêng hoặc số lượng giữa các văn bản.`
-          : "Kiểm tra mốc thời gian, giá tiền, tên riêng hoặc mã sản phẩm lặp lại giữa Văn bản 1 và Văn bản 2/3.";
-      }
-
-      const p7Bullets = [p7Tip];
-      if (exactClue) p7Bullets.push(`🎯 Manh mối riêng của câu ${q.id} (đã che đáp án): ${exactClue}`);
-
-      return {
-        badge: `Bí quyết Part 7 (Câu ${q.id}) — ${p7Type}`,
-        chips: [...new Set([...quoted, ...qKws])].slice(0, 6),
-        questionKeywords: [...new Set([...quoted, ...qKws, ...(low.includes("not") ? ["NOT"] : [])])],
-        passageKeywords: [...new Set(matchedPassageKws)].slice(0, 8),
-        bullets: p7Bullets
-      };
-    }
-
-    function renderQuickHintBanner(hint) {
-      if (!activeExam.showQuickHint || !hint) return "";
-      return `
-        <div class="bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-400/70 rounded-2xl p-3.5 space-y-2 text-xs shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-extrabold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-              <span>💡</span>
-              <span>${escapeHtml(hint.badge)}</span>
-            </span>
-            <button type="button" onclick="toggleQuickHintMode()" class="text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline">
-              Ẩn bí quyết ✕
-            </button>
-          </div>
-          ${hint.chips && hint.chips.length ? `
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Từ khóa:</span>
-              ${hint.chips.map((c) => `<span class="px-2 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/70 text-amber-950 dark:text-amber-200 font-extrabold text-[11px]">${escapeHtml(c)}</span>`).join("")}
-            </div>
-          ` : ""}
-          <ul class="space-y-1.5 text-slate-800 dark:text-slate-200 leading-relaxed list-disc pl-4">
-            ${(hint.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
-          </ul>
-        </div>
-      `;
-    }
-
     let lastRenderedGroupSig = "";
 
     function renderActiveQuestion() {
@@ -4282,18 +3335,21 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
 
       if (!q) {
         lastRenderedGroupSig = "";
-        document.getElementById("roomQuestionPartTag").textContent = activeExam.bgRollingDone ? "Thiếu câu" : "Đang nạp...";
         const missingBlock = ROLLING_BLOCKS_200.find((b) => activeExam.currentIndex >= b.start && activeExam.currentIndex < b.start + b.count);
-        body.innerHTML = activeExam.bgRollingDone ? `
-          <div class="py-16 text-center space-y-3">
+        const blockErr = missingBlock ? activeExam.bgBlockErrors?.[missingBlock.block] : null;
+        const showErrorState = Boolean(blockErr) || activeExam.bgRollingDone;
+        document.getElementById("roomQuestionPartTag").textContent = showErrorState ? "Lỗi nạp Block" : "Đang nạp...";
+        body.innerHTML = showErrorState ? `
+          <div class="py-16 text-center space-y-3 max-w-md mx-auto">
             <div class="text-3xl">⚠️</div>
-            <p class="text-sm font-bold">Câu ${activeExam.currentIndex + 1} bị thiếu do AI trả chưa đủ câu cho Block ${missingBlock ? missingBlock.block : ""}.</p>
-            ${missingBlock ? `<button type="button" onclick="runRollingBlocksBackground(activeExam.sessionId, activeExam.difficulty, activeExam.topic, [${missingBlock.block}])" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl">↻ Tải bù Block ${missingBlock.block}</button>` : ""}
+            <p class="text-sm font-bold">Chưa nạp được Block ${missingBlock ? missingBlock.block : ""} (chứa câu ${activeExam.currentIndex + 1}).</p>
+            <p class="text-xs text-rose-500 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2">${escapeHtml(blockErr || "AI trả chưa đủ câu hoặc bị ngắt kết nối giữa chừng.")}</p>
+            ${missingBlock ? `<button type="button" onclick="runRollingBlocksBackground(activeExam.sessionId, activeExam.difficulty, activeExam.topic, [${missingBlock.block}])" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl cursor-pointer">↻ Tải bù Block ${missingBlock.block}</button>` : ""}
           </div>
         ` : `
           <div class="py-16 text-center space-y-3">
             <div class="inline-block w-8 h-8 border-4 border-iig-royal border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-sm font-bold">Block chứa câu ${activeExam.currentIndex + 1} đang được AI biên soạn...</p>
+            <p class="text-sm font-bold">Block ${missingBlock ? `${missingBlock.block}/${ROLLING_BLOCKS_200.length}` : ""} (chứa câu ${activeExam.currentIndex + 1}) đang được AI biên soạn...</p>
             <p class="text-xs text-slate-500">Bạn có thể chọn các câu đã sáng trên Ma trận bên phải để làm trước.</p>
           </div>
         `;
@@ -4313,23 +3369,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
       flagBtn.className = isFlagged
         ? "inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-xl border border-amber-400 bg-amber-300 text-slate-950 transition"
         : "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-amber-50 transition";
-
-      const hintBtn = document.getElementById("btnQuickHint");
-      const hintBtnText = document.getElementById("btnQuickHintText");
-      if (hintBtn && hintBtnText) {
-        if (activeExam.strictMode) {
-          hintBtnText.textContent = "Khóa (IIG)";
-          hintBtn.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-60 cursor-not-allowed";
-        } else if (activeExam.showQuickHint) {
-          hintBtnText.textContent = "Đang bật";
-          hintBtn.className = "inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1.5 rounded-xl border border-amber-400 bg-amber-400 text-slate-950 shadow-sm transition";
-        } else {
-          hintBtnText.textContent = "Bí quyết";
-          hintBtn.className = "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-amber-400/70 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition";
-        }
-      }
-
-      const activeHint = (!activeExam.strictMode && activeExam.showQuickHint) ? analyzeFastSolveHint(q, groupItems) : null;
 
       // PART 1: Authentic 4:3 Grayscale IIG CBT Photo (1 photo locked to 1 sceneKey)
       if (q.part === 1) {
@@ -4351,7 +3390,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
               </div>
             </div>
             ${renderAudioPlayerWidget(q)}
-            ${renderQuickHintBanner(activeHint)}
             ${renderOptionsListHtml(q)}
           </div>
         `;
@@ -4375,7 +3413,6 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
         const leftPanelHtml = `
           <div class="space-y-3 lg:sticky lg:top-4">
             ${anchorQ.audioScript ? renderAudioPlayerWidget(anchorQ) : ""}
-            ${renderQuickHintBanner(activeHint)}
             ${anchorQ.visualGraphic ? renderVisualGraphicTable(anchorQ.visualGraphic) : ""}
             ${passages.length ? `
               <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
@@ -4416,7 +3453,7 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
 
                 <div id="activePassageContainer" onmouseup="handlePassageTextHighlight('${escapeHtml(groupKey)}')"
                   class="cbt-allow-select p-4 max-h-[420px] overflow-y-auto ${fontSizeCls}">
-                  ${formatPassageHtml(passages[activeTabIdx].content, q.id, highlights, activeHint ? activeHint.passageKeywords : [])}
+                  ${formatPassageHtml(passages[activeTabIdx].content, q.id, highlights)}
                 </div>
 
                 <div class="px-3 py-2 border-t border-slate-200 dark:border-slate-700 bg-slate-100/60 dark:bg-slate-800/60 flex items-center justify-between gap-2 text-[11px]">
@@ -4451,7 +3488,7 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
                     <span class="text-xs font-extrabold text-iig-navy dark:text-amber-300">Câu ${itemQ.id}</span>
                     ${activeExam.flags.includes(itemQ.id) ? `<span class="text-[10px] font-extrabold bg-amber-300 text-slate-950 px-2 py-0.5 rounded-full">🚩 Xem lại</span>` : ""}
                   </div>
-                  <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug mb-2.5">${activeHint ? highlightTermsInText(itemQ.question, activeHint.questionKeywords) : escapeHtml(itemQ.question)}</div>
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug mb-2.5">${escapeHtml(itemQ.question)}</div>
                   ${renderOptionsListHtml(itemQ, true)}
                 </div>
               `;
@@ -4474,14 +3511,10 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
       }
 
       // PART 2 & PART 5: Single-Column Layout
-      const renderedP25Question = (activeHint && q.part === 5)
-        ? highlightTermsInText(q.question, activeHint.questionKeywords)
-        : escapeHtml(q.question);
       body.innerHTML = `
         <div class="space-y-4">
           ${q.audioScript ? renderAudioPlayerWidget(q) : ""}
-          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">${renderedP25Question}</div>
-          ${renderQuickHintBanner(activeHint)}
+          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(q.question)}</div>
           ${renderOptionsListHtml(q)}
         </div>
       `;
@@ -4829,9 +3862,7 @@ Tạo lại 1 nhóm Part ${anchorQ.part} gồm đúng ${groupItems.length} câu 
 
     function playReviewAudio(itemId) {
       const item = gradedReviewItems.find((x) => x.id === itemId);
-      if (item && item.audioScript) {
-        speakDialogueScript(item.audioScript, null, null, buildQuestionAudioMeta(item, [item]));
-      }
+      if (item && item.audioScript) speakDialogueScript(item.audioScript);
     }
 
     let reviewFilterMode = "all";
@@ -5103,9 +4134,7 @@ Hãy chỉ rõ:
 
     function playErrorAudio(origIdx) {
       const item = appState.errorLog[origIdx];
-      if (item && item.audioScript) {
-        speakDialogueScript(item.audioScript, null, null, buildQuestionAudioMeta(item, [item]));
-      }
+      if (item && item.audioScript) speakDialogueScript(item.audioScript);
     }
 
     function renderErrorNotebook() {
@@ -5280,10 +4309,6 @@ Hãy chỉ rõ:
 
       const isMastered = appState.masteredVocabIds.includes(card.id);
       document.getElementById("btnMasterVocab").textContent = isMastered ? "★ Đã thuộc (Bấm để ôn lại)" : "✓ Đánh dấu Đã thuộc";
-      const customRow = document.getElementById("customVocabActionsRow");
-      if (customRow) {
-        customRow.classList.toggle("hidden", card.topic !== "custom");
-      }
 
       document.getElementById("vocabCardsGrid").innerHTML = filteredVocabCards.map((item, idx) => {
         const active = idx === vocabCardIndex;
@@ -5329,53 +4354,6 @@ Hãy chỉ rõ:
       else appState.masteredVocabIds.push(id);
       persistAppState();
       renderVocabSection();
-    }
-
-    function deleteCurrentCustomFlashcard() {
-      const card = currentVocabItem();
-      if (!card || card.topic !== "custom") return;
-      appState.customVocab = (appState.customVocab || []).filter((c) => c.id !== card.id);
-      appState.masteredVocabIds = appState.masteredVocabIds.filter((id) => id !== card.id);
-      persistAppState();
-      vocabCardIndex = Math.max(0, vocabCardIndex - 1);
-      vocabFlipped = false;
-      renderVocabSection();
-      showToast(`Đã xóa thẻ "${card.word}".`, "🗑️");
-    }
-
-    async function enrichCurrentFlashcardWithAi() {
-      const card = currentVocabItem();
-      if (!card || card.topic !== "custom") return;
-      const btn = document.getElementById("btnEnrichVocabAi");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳ AI đang tra nghĩa & cụm từ...";
-      }
-      try {
-        saveConnectionSettings();
-        const prompt = `Trả về DUY NHẤT 1 JSON object hợp lệ (không markdown) giải thích từ/cụm từ TOEIC "${card.word}" (ngữ cảnh: "${card.exEn || ""}") theo đúng 5 khóa:
-{"ipa": "/.../", "pos": "(adj/n/v/adv)", "meaning": "Nghĩa tiếng Việt ngắn gọn chuẩn TOEIC + từ đồng nghĩa ETS nếu có", "exEn": "1 câu ví dụ ngắn chuẩn TOEIC chứa từ này", "exVi": "Mẹo nhớ nhanh theo gốc từ & cụm collocation 2 từ hay ra thi"}`;
-        const parsed = await callAiModelForJson(prompt, { retries: 1 });
-        const target = (appState.customVocab || []).find((c) => c.id === card.id);
-        if (target && parsed && typeof parsed === "object") {
-          if (parsed.ipa) target.ipa = String(parsed.ipa);
-          if (parsed.pos) target.pos = String(parsed.pos);
-          if (parsed.meaning) target.meaning = String(parsed.meaning);
-          if (parsed.exEn) target.exEn = String(parsed.exEn);
-          if (parsed.exVi) target.exVi = String(parsed.exVi);
-          persistAppState();
-          vocabFlipped = true;
-          renderVocabSection();
-          showToast(`Đã cập nhật nghĩa & mẹo nhớ cho "${card.word}"!`, "✨");
-        }
-      } catch (err) {
-        showToast(`Không gọi được AI: ${err.message}`, "❌");
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "✨ AI điền nghĩa & cụm nhớ nhanh";
-        }
-      }
     }
 
     function renderRoadmapSection() {
@@ -5509,9 +4487,6 @@ Hãy chỉ rõ:
         } else if (e.key === "ArrowRight") {
           e.preventDefault();
           navigateGroupOrQuestion(1);
-        } else if (k === "h") {
-          e.preventDefault();
-          toggleQuickHintMode();
         } else if (e.key === " ") {
           e.preventDefault();
           if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.paused)) {
