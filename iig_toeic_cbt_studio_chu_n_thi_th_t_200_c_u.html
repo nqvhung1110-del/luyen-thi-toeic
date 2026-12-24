@@ -76,6 +76,27 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #64748B;
     }
+
+    /* Focus / Fullscreen Exam Mode */
+    body.exam-focus-mode > header {
+      display: none !important;
+    }
+    body.exam-focus-mode > main {
+      max-width: 100% !important;
+      padding: 0.75rem 1rem !important;
+    }
+    body.exam-focus-mode #cbtActiveRoom {
+      min-height: calc(100vh - 1.5rem);
+    }
+    body.exam-focus-mode #cbtQuestionBody {
+      min-height: calc(100vh - 14.5rem);
+    }
+    body.exam-focus-mode #cbtMatrixGrid {
+      max-height: calc(100vh - 20rem);
+    }
+    body.exam-focus-mode .focus-sticky-reset {
+      top: 0.75rem !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
@@ -319,9 +340,9 @@
               </label>
               <select id="examDifficultySelect"
                 class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-3 text-sm font-semibold focus:outline-none focus:border-iig-royal">
-                <option value="450-600">Tiêu chuẩn (450 – 600 điểm)</option>
-                <option value="600-750" selected>Chuẩn thi thật IIG (600 – 750 điểm)</option>
-                <option value="750-900+">Khó nâng cao (750 – 900+ điểm)</option>
+                <option value="450-600">Chắc gốc 550+ (60% Dễ • 35% TB • 5% Khó — B1)</option>
+                <option value="iig_standard" selected>Chuẩn thi thật IIG (40% Dễ • 40% TB • 20% Khó)</option>
+                <option value="750-900+">Nâng cao bứt phá (20% Dễ • 45% TB • 35% Khó)</option>
               </select>
             </div>
 
@@ -498,6 +519,11 @@
             <div id="questionPaceBadge" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-mono font-bold text-emerald-300">
               <span>⏱ Câu này: 00:00</span>
             </div>
+            <button type="button" onclick="toggleExamFocusMode()" id="btnFocusFullscreenTop"
+              title="Bật/tắt chế độ tập trung toàn màn hình (Phím tắt: F)"
+              class="bg-blue-700/80 hover:bg-blue-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border border-blue-500/50 transition">
+              ⛶ Toàn màn hình
+            </button>
             <button type="button" onclick="saveDraftAndExit()"
               class="bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3 py-2 rounded-xl transition">
               💾 Lưu nháp & Thoát
@@ -543,6 +569,12 @@
                 <span id="roomGroupBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Nhóm 3 câu</span>
               </div>
               <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleExamFocusMode()" id="btnFocusFullscreenCard"
+                  title="Phóng to toàn màn hình để tập trung làm bài (Phím tắt: F)"
+                  class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-iig-royal hover:text-iig-royal transition">
+                  <span id="btnFocusFullscreenCardIcon">⛶</span>
+                  <span id="btnFocusFullscreenCardText" class="hidden sm:inline">Toàn màn hình</span>
+                </button>
                 <button type="button" onclick="regenerateCurrentGroupOrQuestion()" id="btnRegenerateCurrent"
                   title="Dùng AI tạo lại riêng câu/nhóm này nếu thấy nội dung chưa chuẩn"
                   class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-iig-royal hover:text-iig-royal transition">
@@ -575,7 +607,7 @@
           </div>
 
           <!-- Question Matrix Navigator (4 cols) -->
-          <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3 lg:sticky lg:top-24">
+          <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3 lg:sticky lg:top-24 focus-sticky-reset">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">Ma Trận Câu Hỏi</span>
               <span id="matrixLoadedCount" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">25/200 sẵn sàng</span>
@@ -592,7 +624,7 @@
             </div>
 
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-              ⌨️ <strong>Phím tắt:</strong> <code>1–4</code> / <code>A–D</code> chọn đáp án câu đang focus • <code>←</code>/<code>→</code> chuyển câu/nhóm • <code>Space</code> phát/tạm dừng Audio • Bôi đen đoạn văn Part 6–7 để tô vàng hoặc lưu Flashcard.
+              ⌨️ <strong>Phím tắt:</strong> <code>1–4</code> / <code>A–D</code> chọn đáp án câu đang focus • <code>←</code>/<code>→</code> chuyển câu/nhóm • <code>Space</code> phát/tạm dừng Audio • <code>F</code> toàn màn hình • Bôi đen đoạn văn Part 6–7 để tô vàng hoặc lưu Flashcard.
             </div>
           </div>
         </div>
@@ -898,91 +930,109 @@
     // =========================================================================
     const PART1_SCENES = {
       office_meeting: {
+        kind: "people",
         captionVi: "Một nhóm đồng nghiệp đang ngồi họp quanh bàn gỗ với laptop mở và sổ tay.",
         visualFacts: "VISIBLE: Several coworkers seated around a wooden conference table with open laptops, notebooks, and papers in a bright office. ABSENT: Nobody writing on a whiteboard, nobody standing at a podium, no boxes stacked.",
         url: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&h=600&q=85"
       },
       desk_typing: {
+        kind: "people",
         captionVi: "Một người đang ngồi gõ máy tính xách tay tại bàn làm việc.",
         visualFacts: "VISIBLE: One person seated at a desk typing on an open laptop with a notebook nearby. ABSENT: No group meeting, nobody standing, no bookshelves being stocked.",
         url: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&h=600&q=85"
       },
       presentation_chart: {
+        kind: "people",
         captionVi: "Một người đang thuyết trình trước bảng/màn hình biểu đồ với các đồng nghiệp ngồi nghe quanh bàn.",
         visualFacts: "VISIBLE: A presenter standing next to a display board/chart speaking to seated colleagues around a conference table. ABSENT: Nobody sweeping the floor, nobody exiting through a door.",
         url: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&h=600&q=85"
       },
       warehouse_boxes: {
+        kind: "object",
         captionVi: "Các thùng các-tông được xếp ngay ngắn trên nhiều tầng kệ kim loại trong nhà kho.",
         visualFacts: "VISIBLE: Tall metal storage racks in a warehouse aisle stacked with cardboard boxes on shelves, concrete floor. ABSENT: No outdoor loading dock, no trucks parked, no people sweeping.",
         url: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&h=600&q=85"
       },
       construction_hardhats: {
+        kind: "people",
         captionVi: "Các kỹ sư/công nhân đội mũ bảo hộ và mặc áo phản quang đang trao đổi ngoài trời tại công trường.",
         visualFacts: "VISIBLE: Construction workers wearing hard hats and high-visibility vests outdoors at a building site reviewing documents. ABSENT: Nobody painting an indoor wall, no office desks.",
         url: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=800&h=600&q=85"
       },
       airport_travelers: {
+        kind: "people",
         captionVi: "Hành khách kéo hành lý đi qua sảnh nhà ga sân bay rộng rãi.",
         visualFacts: "VISIBLE: Travelers walking across a spacious bright airport terminal concourse with wheeled luggage. ABSENT: No boarding airplane stairs, no luggage being loaded onto a truck.",
         url: "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?auto=format&fit=crop&w=800&h=600&q=85"
       },
       cafe_seating: {
+        kind: "object",
         captionVi: "Bên trong quán cà phê sáng sủa với các bộ bàn ghế gỗ xếp gọn gàng và đèn thả trần.",
         visualFacts: "VISIBLE: Bright cafe interior with wooden tables and chairs arranged neatly and hanging pendant lamps. ABSENT: No outdoor patio umbrellas, nobody mopping the floor.",
         url: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&h=600&q=85"
       },
       retail_clothing: {
+        kind: "object",
         captionVi: "Quần áo và hàng hóa được treo, trưng bày ngăn nắp trên giá kệ trong cửa hàng.",
         visualFacts: "VISIBLE: Clothing and merchandise neatly hung on racks and folded on display shelves in a bright retail store. ABSENT: No shopping carts piled up, nobody carrying boxes.",
         url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&h=600&q=85"
       },
       library_aisle: {
+        kind: "object",
         captionVi: "Các dãy giá sách cao chất đầy sách dọc theo lối đi trong thư viện.",
         visualFacts: "VISIBLE: Tall wooden bookshelves filled with books lining an indoor library walkway with ceiling lights. ABSENT: No outdoor benches, no ladders leaning against shelves.",
         url: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&h=600&q=85"
       },
       lab_technician: {
+        kind: "people",
         captionVi: "Kỹ thuật viên đang thao tác kiểm tra thiết bị tại bàn làm việc trong phòng thí nghiệm.",
-        visualFacts: "VISIBLE: A technician working with technical/laboratory equipment at a workbench indoors. ABSENT: No outdoor vehicles, no restaurant counter.",
+        visualFacts: "VISIBLE: One female technician wearing protective eyewear looking closely at scientific/electronic equipment on an indoor lab workbench. ABSENT: No group meeting, no outdoor vehicles, nobody sweeping.",
         url: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&h=600&q=85"
       },
       city_street: {
+        kind: "object",
         captionVi: "Con phố ban ngày với vỉa hè, cây xanh, các tòa nhà và phương tiện dọc đường.",
         visualFacts: "VISIBLE: Daylight city street with paved sidewalks, trees, multi-story buildings, and vehicles along the road. ABSENT: No indoor lobby, no boats on water.",
         url: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&h=600&q=85"
       },
       parking_lot: {
+        kind: "object",
         captionVi: "Nhiều ô tô đang đỗ thẳng hàng trong bãi đỗ xe ngoài trời ban ngày.",
         visualFacts: "VISIBLE: Rows of cars parked neatly in marked spaces in an outdoor parking area during daylight. ABSENT: No mechanics repairing engines, no indoor garage ceiling.",
         url: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&w=800&h=600&q=85"
       },
       hotel_lobby: {
+        kind: "object",
         captionVi: "Khu vực sảnh khách sạn/khu nghỉ dưỡng rộng rãi với khu vực tiếp đón và ghế chờ.",
-        visualFacts: "VISIBLE: Spacious bright hotel lobby/courtyard area with seating and clean walkways. ABSENT: No warehouse shelves, no construction cranes.",
+        visualFacts: "VISIBLE: Outdoor resort/hotel courtyard with a swimming pool, lounge chairs arranged neatly beside the water, palm trees, and hotel buildings (no close-up people working). ABSENT: No indoor conference desk, no warehouse boxes, nobody cleaning windows.",
         url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&h=600&q=85"
       },
       park_walkway: {
+        kind: "object",
         captionVi: "Lối đi bộ trong công viên ngoài trời với hàng cây xanh và ghế công viên.",
         visualFacts: "VISIBLE: Outdoor public park pathway lined with green trees and open grassy areas in daylight. ABSENT: No indoor conference table, no parked trucks.",
         url: "https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=800&h=600&q=85"
       },
       restaurant_dining: {
+        kind: "object",
         captionVi: "Không gian phòng ăn nhà hàng được bày sẵn bàn ghế và đèn trang trí.",
         visualFacts: "VISIBLE: Restaurant dining room with tables set up, chairs arranged around tables, warm interior lighting. ABSENT: No outdoor picnic blankets, no grocery checkout lanes.",
         url: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&h=600&q=85"
       },
       office_collaboration: {
+        kind: "people",
         captionVi: "Hai đồng nghiệp đang trao đổi và cùng nhìn vào tài liệu/máy tính tại văn phòng.",
         visualFacts: "VISIBLE: Coworkers smiling and collaborating together at a bright office desk with laptops/papers. ABSENT: Nobody eating lunch outdoors, no hard hats.",
         url: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=800&h=600&q=85"
       },
       retail_counter: {
+        kind: "people",
         captionVi: "Khu vực quầy thanh toán/dịch vụ khách hàng trong cửa hàng hiện đại.",
-        visualFacts: "VISIBLE: Customer service / checkout counter area inside a bright shop with a card terminal or register. ABSENT: No airplanes, no construction equipment.",
+        visualFacts: "VISIBLE: A customer holding a payment card over a card terminal at a store checkout counter during a transaction indoors. ABSENT: No outdoor street, nobody unpacking shipping boxes, no luggage.",
         url: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&h=600&q=85"
       },
       workshop_training: {
+        kind: "people",
         captionVi: "Nhóm nhân viên đang ngồi thảo luận quanh bàn trong buổi đào tạo văn phòng.",
         visualFacts: "VISIBLE: A small group of coworkers sitting together around a desk discussing work on laptops in a brightly lit room. ABSENT: No warehouse forklifts, no outdoor benches.",
         url: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&h=600&q=85"
@@ -1767,7 +1817,7 @@
         desc: "Part 1 (6 câu Tranh Vision) + Part 2 (19 câu Hỏi-Đáp)",
         buildPrompt: (diff, topic, sceneKeys) => `Độ khó: ${diff}. Chủ đề chung: ${topic}.
 Tạo đúng 25 câu (id 1..25) chuẩn đề thi thật ETS IIG, trả về JSON dạng {"groups": [...]} gồm đúng 2 phần tử:
-- Phần tử 1: {"part": 1, "questions": [6 câu Part 1 id 1..6]} — dùng ĐÚNG 6 mã sceneKey sau theo thứ tự: [${sceneKeys.join(", ")}]. Với mỗi câu, nhìn ảnh thật (hoặc visualFacts) viết audioScript gồm đúng 4 câu mô tả ngắn chuẩn ETS "(A) ... (B) ... (C) ... (D) ..." (1 câu đúng tuyệt đối dùng thì Hiện tại tiếp diễn hoặc Bị động chỉ trạng thái khớp ảnh, 3 câu nhiễu bẫy đồng âm/sai chủ ngữ/sai vị trí đồ vật). Trường options PHẢI là ["(A)","(B)","(C)","(D)"].
+- Phần tử 1: {"part": 1, "questions": [6 câu Part 1 id 1..6]} — dùng ĐÚNG 6 mã sceneKey sau theo thứ tự: [${sceneKeys.join(", ")}]. Với mỗi câu, nhìn ảnh thật (hoặc visualFacts) viết audioScript gồm đúng 4 câu mô tả ngắn chuẩn ETS "(A) ... (B) ... (C) ... (D) ..." (1 câu đúng tuyệt đối khớp ảnh (cảnh CÓ NGƯỜI ưu tiên Hiện tại tiếp diễn; cảnh KHÔNG NGƯỜI/chỉ có vật BẮT BUỘC dùng Bị động trạng thái is/are + V3 hoặc has/have been + V3, TUYỆT ĐỐI KHÔNG dùng "is/are being + V3" làm đáp án đúng), 3 câu nhiễu bẫy đồng âm/sai chủ ngữ/sai vị trí). Trường options PHẢI là ["(A)","(B)","(C)","(D)"].
 - Phần tử 2: {"part": 2, "questions": [19 câu Part 2 id 7..25]} — phân vai Man:/Woman:, đúng tỷ lệ ETS: 8 câu Wh-question, 4 câu Yes/No, 4 câu gián tiếp ("I haven't checked yet", "Ask the manager", ...), 3 câu hỏi đuôi/phủ định/trần thuật, kèm bẫy lặp từ và đồng âm. Trường options PHẢI là ["(A)","(B)","(C)"].`
       },
       {
@@ -1835,7 +1885,7 @@ Tạo đúng 4 nhóm Part 6 (id 131..146, mỗi nhóm đúng 4 câu = 16 câu) t
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
 Tạo đúng 5 nhóm Part 7 Single Passage (id 147..160, tổng 14 câu: 2 bài × 2 câu, 2 bài × 3 câu, 1 bài × 4 câu) trả về dạng mảng "groups":
 - Gồm ít nhất 1 chuỗi tin nhắn nhóm (Text Message Chain / Online Chat có mốc giờ [9:15 AM] và câu hỏi hàm ý "What does X mean when writing '...'?").
-- Bài đọc phải dài đầy đủ chi tiết thật (120–220 từ), dùng Paraphrase trong đáp án đúng (KHÔNG chép nguyên văn).`
+- Độ dài chuẩn ETS (100–170 từ/bài), văn phong công sở thực tế (email, notice, memo, chat — KHÔNG viết bài luận học thuật), dùng Paraphrase vừa phải trong đáp án đúng.`
       },
       {
         block: 10, start: 160, count: 15,
@@ -1843,7 +1893,7 @@ Tạo đúng 5 nhóm Part 7 Single Passage (id 147..160, tổng 14 câu: 2 bài 
         buildPrompt: (diff, topic) => `Độ khó: ${diff}. Chủ đề: ${topic}.
 Tạo đúng 5 nhóm Part 7 Single Passage (id 161..175, tổng 15 câu: 5 bài × 3 câu hoặc 3-3-3-3-3 / 2-3-3-3-4) trả về dạng mảng "groups":
 - Có ít nhất 2 bài có câu hỏi chèn câu vào vị trí [1], [2], [3], [4] trong đoạn văn.
-- Có câu hỏi NOT/TRUE và câu hỏi từ đồng nghĩa trong ngữ cảnh ("The word '...' in paragraph 2 is closest in meaning to").`
+- Độ dài chuẩn ETS (110–180 từ/bài), có câu hỏi NOT/TRUE và câu hỏi từ đồng nghĩa phổ thông trong ngữ cảnh ("The word '...' in paragraph 2 is closest in meaning to").`
       },
       {
         block: 11, start: 175, count: 10,
@@ -1867,7 +1917,7 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       sessionId: 0,
       title: "",
       mode: "full_200",
-      difficulty: "600-750",
+      difficulty: "iig_standard",
       topic: "Ngẫu nhiên chuẩn ETS IIG (Đa lĩnh vực)",
       strictMode: false,
       isFull200: false,
@@ -2057,13 +2107,35 @@ Tạo đúng 3 nhóm Part 7 Triple Passage (id 186..190, 191..195, 196..200, m�
       });
     }
 
-    async function callAiModelForJson(userPrompt, { visionSceneKeys = null, retries = 2 } = {}) {
+    function getDifficultyRubric(diff) {
+      if (diff === "450-600") {
+        return `CHUẨN ĐỘ KHÓ CHẮC GỐC 550+ (CEFR B1):
+- Phân bố độ khó: 60% câu Dễ (A2–B1, ăn điểm trực tiếp) • 35% câu Trung bình (B1, paraphrase nhẹ) • 5% câu Khó.
+- Từ vựng & Ngữ pháp: CHỈ dùng từ vựng công sở/đời sống phổ thông chuẩn ETS (schedule, invoice, shipment, meeting, refund, deadline, brochure, maintenance, reserve, delivery...). CẤM tuyệt đối từ vựng học thuật C1/IELTS/GRE.
+- Câu ngắn gọn, rõ mạch văn: Part 5 dài 10–16 từ; Part 6 dài 90–130 từ; Part 7 Single dài 100–160 từ, văn phong email/thông báo/tin nhắn thực tế.`;
+      }
+      if (diff === "750-900+") {
+        return `CHUẨN ĐỘ KHÓ NÂNG CAO (750–900+ / B2–C1):
+- Phân bố độ khó: 20% câu Dễ • 45% câu Trung bình (B1–B2) • 35% câu Khó (paraphrase sâu, suy luận hàm ý, liên kết chéo 2–3 văn bản).
+- Vẫn giữ đúng văn phong thương mại/công sở ETS thực tế (tránh bài luận học thuật kiểu IELTS).`;
+      }
+      return `CHUẨN ĐỀ THI THẬT IIG / ETS (MỤC TIÊU 550–750+):
+- Phân bố độ khó bắt buộc giống phòng thi thật: 40% câu Dễ (A2–B1, lấy điểm chắc cho mục tiêu 550+) • 40% câu Trung bình (B1–B2, paraphrase vừa phải) • 20% câu Khó (B2+, bẫy suy luận/liên kết chéo).
+- Khóa trần từ vựng: Chỉ dùng tiếng Anh công sở/đời sống thực dụng chuẩn ETS (schedule, invoice, shipment, reimburse, itinerary, maintenance, vacancy, agenda, warranty, compliance...). TUYỆT ĐỐI KHÔNG dùng từ vựng học thuật hiếm kiểu IELTS/GRE (như ubiquitous, obfuscate, ameliorate, ephemeral).
+- Độ dài thực tế chuẩn ETS: Part 5 dài 10–18 từ; Part 6 mỗi bài 100–140 từ; Part 7 Single 100–180 từ, Double 220–320 từ tổng, Triple 300–420 từ tổng; văn phong email/memo/notice/invoice/chat công sở thực dụng.`;
+    }
+
+    async function callAiModelForJson(userPrompt, { visionSceneKeys = null, retries = 2, difficulty = null } = {}) {
       const avoidThemes = (appState.recentThemes || []).slice(-12).join("; ");
+      const activeDiff = difficulty || activeExam.difficulty || document.getElementById("examDifficultySelect")?.value || "iig_standard";
+      const diffRubric = getDifficultyRubric(activeDiff);
       const sceneCatalogSpec = (visionSceneKeys || SCENE_KEYS_LIST)
-        .map((k) => `- "${k}": ${PART1_SCENES[k].visualFacts}`)
+        .map((k) => `- "${k}" [${PART1_SCENES[k].kind === "people" ? "CÓ NGƯỜI" : "CHỈ CÓ VẬT/CẢNH - KHÔNG NGƯỜI"}]: ${PART1_SCENES[k].visualFacts}`)
         .join("\n");
 
       const schemaInstruction = `
+${diffRubric}
+
 QUY TẮC JSON BẮT BUỘC (ETS IIG STANDARD):
 1. Chỉ trả về DUY NHẤT JSON hợp lệ (Array hoặc Object chứa "groups"), KHÔNG bọc markdown, KHÔNG thêm lời dẫn.
 2. ${avoidThemes ? `Tránh lặp lại các bối cảnh đã dùng gần đây: [${avoidThemes}].` : "Tạo bối cảnh thương mại/công sở chân thực, đa dạng chuẩn ETS."}
@@ -2212,8 +2284,19 @@ ${sceneCatalogSpec}
     }
 
     function pickRandomSceneKeys(n) {
-      const shuffled = [...SCENE_KEYS_LIST].sort(() => Math.random() - 0.5);
-      return shuffled.slice(0, Math.min(n, shuffled.length));
+      const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+      const peopleKeys = shuffle(SCENE_KEYS_LIST.filter((k) => PART1_SCENES[k].kind === "people"));
+      const objectKeys = shuffle(SCENE_KEYS_LIST.filter((k) => PART1_SCENES[k].kind === "object"));
+      if (n === 6) {
+        // Chuẩn ETS IIG: 4–5 ảnh tả người + 1–2 ảnh tả vật/cảnh không người
+        const objectCount = Math.random() < 0.5 ? 1 : 2;
+        const peopleCount = 6 - objectCount;
+        return shuffle([...peopleKeys.slice(0, peopleCount), ...objectKeys.slice(0, objectCount)]);
+      }
+      if (n === 2) {
+        return shuffle([peopleKeys[0], objectKeys[0]].filter(Boolean));
+      }
+      return shuffle(SCENE_KEYS_LIST).slice(0, Math.min(n, SCENE_KEYS_LIST.length));
     }
 
     async function handleStartAiExam() {
@@ -2690,7 +2773,47 @@ ${sceneCatalogSpec}
       showToast("Đã xóa bản nháp.", "🗑️");
     }
 
+    function updateFocusFullscreenButtons(isFocus) {
+      const topBtn = document.getElementById("btnFocusFullscreenTop");
+      const cardIcon = document.getElementById("btnFocusFullscreenCardIcon");
+      const cardText = document.getElementById("btnFocusFullscreenCardText");
+      if (topBtn) {
+        topBtn.textContent = isFocus ? "✕ Thu gọn" : "⛶ Toàn màn hình";
+        topBtn.className = isFocus
+          ? "bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl transition"
+          : "bg-blue-700/80 hover:bg-blue-600 text-white font-extrabold text-xs px-3 py-2 rounded-xl border border-blue-500/50 transition";
+      }
+      if (cardIcon) cardIcon.textContent = isFocus ? "✕" : "⛶";
+      if (cardText) cardText.textContent = isFocus ? "Thu gọn" : "Toàn màn hình";
+    }
+
+    function setExamFocusMode(enable) {
+      const isFocus = Boolean(enable);
+      document.body.classList.toggle("exam-focus-mode", isFocus);
+      updateFocusFullscreenButtons(isFocus);
+      try {
+        if (isFocus && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!isFocus && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function toggleExamFocusMode() {
+      const nextState = !document.body.classList.contains("exam-focus-mode");
+      setExamFocusMode(nextState);
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && document.body.classList.contains("exam-focus-mode")) {
+        document.body.classList.remove("exam-focus-mode");
+        updateFocusFullscreenButtons(false);
+      }
+    });
+
     function saveDraftAndExit() {
+      setExamFocusMode(false);
       autoSaveDraftExam();
       activeExam.sessionId++;
       clearInterval(activeExam.timerId);
@@ -3727,6 +3850,7 @@ ${sceneCatalogSpec}
     }
 
     function submitAndGradeExam() {
+      setExamFocusMode(false);
       closeSubmitConfirmModal();
       activeExam.sessionId++;
       clearInterval(activeExam.timerId);
@@ -4466,6 +4590,16 @@ Hãy chỉ rõ:
 
         const tag = (e.target?.tagName || "").toLowerCase();
         if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+        if (e.key === "Escape" && document.body.classList.contains("exam-focus-mode")) {
+          setExamFocusMode(false);
+          return;
+        }
+        if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          toggleExamFocusMode();
+          return;
+        }
 
         const q = activeExam.questions[activeExam.currentIndex];
         if (!q) return;
